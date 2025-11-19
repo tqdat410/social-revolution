@@ -1,26 +1,145 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-5px);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(5px);
   }
 }
 
+.shake {
+  animation: shake 0.4s;
+}
+
+@font-face {
+  font-family: "AstroCity";
+  src: url("/font/AstroCity.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "CCDigitalDelivery";
+  src: url("/font/CCDigitalDelivery.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Astounder";
+  src: url("/font/AstounderSquaredBB.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Obelix";
+  src: url("/font/ObelixProTB.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "OrangeFizz";
+  src: url("/font/OrangeFizz.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "CentComics";
+  src: url("/font/CentComics.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Dupree";
+  src: url("/font/Dupree.otf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+:root {
+  --comic-black: #000000;
+  --comic-white: #ffffff;
+  --comic-border-width: 3px;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--comic-white);
+  background-image: radial-gradient(var(--comic-black) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--comic-black);
+  font-family: "CCDigitalDelivery", sans-serif;
+}
+
+.comic-page {
+  background-color: var(--comic-white);
+  border: var(--comic-border-width) solid var(--comic-black);
+  box-shadow: 10px 10px 0px var(--comic-black);
+}
+
+.comic-panel {
+  border: var(--comic-border-width) solid var(--comic-black);
+  background-color: var(--comic-white);
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comic-panel-hover:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 6px 6px 0px var(--comic-black);
+}
+
+.comic-title {
+  font-family: "Obelix", sans-serif;
+  text-transform: uppercase;
+  -webkit-text-stroke: 1px var(--comic-black);
+}
+
+.comic-input {
+  border: var(--comic-border-width) solid var(--comic-black);
+  font-family: "CCDigitalDelivery", sans-serif;
+  outline: none;
+  background: transparent;
+}
+
+.comic-input:focus {
+  box-shadow: 4px 4px 0px var(--comic-black);
+}
+
+.comic-button {
+  background: var(--comic-black);
+  color: var(--comic-white);
+  border: none;
+  font-family: "AstroCity", sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+}
+
+.comic-button:hover {
+  background: var(--comic-white);
+  color: var(--comic-black);
+  border: var(--comic-border-width) solid var(--comic-black);
+}
+
+.halftone-bg {
+  background-image: radial-gradient(circle, var(--comic-black) 1px, transparent 1.5px);
+  background-size: 8px 8px;
+  opacity: 0.1;
 }
