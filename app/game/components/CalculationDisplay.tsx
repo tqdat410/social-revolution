@@ -44,17 +44,10 @@ export function CalculationDisplay({
 
   const handleEvaluateClick = async () => {
     if (onEvaluate) {
-      // Show transition effect
       setShowTransition(true);
-
-      // Wait for a few seconds
       await new Promise((resolve) => setTimeout(resolve, 3000));
-
-      // Hide transition and call evaluate
       setShowTransition(false);
       onEvaluate();
-
-      // Show result popup after evaluation
       setTimeout(() => {
         setShowResultPopup(true);
       }, 500);
@@ -64,176 +57,138 @@ export function CalculationDisplay({
   const mtNotEnough = currentStats.Contradiction < minContradictionToWin;
 
   return (
-    <>
-      <div className="calculation-display">
-        <h3 style={{ fontFamily: "Obelix" }}>Đánh giá</h3>
-
-        {/* Stats Display - Horizontal Layout */}
-        <div>
-          <div className="stats-display">
-            <div className="stat-item">
-              <span style={{ fontFamily: "AstroCity" }}>LLSX</span>
-              <span style={{ fontFamily: "AstroCity" }}>
-                {currentStats.FoP.toFixed(1)}
-              </span>
-            </div>
-            <div className="stat-item">
-              <span style={{ fontFamily: "AstroCity" }}>QHSX</span>
-              <span style={{ fontFamily: "AstroCity" }}>
-                {currentStats.RoP.toFixed(1)}
-              </span>
-            </div>
-            <div className="stat-item">
-              <span style={{ fontFamily: "AstroCity" }}>Mâu thuẫn</span>
-              <span style={{ fontFamily: "AstroCity" }}>
-                {currentStats.Contradiction.toFixed(1)}
-              </span>
-            </div>
+    <div className="w-full h-full flex flex-col relative">
+      {/* Main Panel */}
+      <div className="comic-panel flex flex-col h-full bg-white p-4 md:p-6 relative overflow-hidden shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+        
+        {/* Header */}
+        <div className="flex justify-between items-start mb-4 border-b-4 border-black pb-4">
+          <div className="flex flex-col">
+             <div className="bg-black text-white px-3 py-1 text-xs font-bold uppercase inline-block transform -skew-x-10 w-fit mb-1">
+               Báo Cáo
+             </div>
+             <h2 className="text-3xl md:text-4xl font-[Obelix] uppercase leading-none text-black">
+               Đánh Giá <br/> Kết Quả
+             </h2>
           </div>
-          <div className="success-rate-display">
-            <span style={{ fontFamily: "AstroCity" }}>TL.thành công</span>
-            <br />
-            <span style={{ fontFamily: "AstroCity" }}>
-              {currentStats.SuccessRate.toFixed(1)}%
-            </span>
+          <div className="hidden md:block">
+             <div className="w-16 h-16 border-4 border-black rounded-full flex items-center justify-center bg-yellow-400 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+               <span className="text-4xl font-bold font-[Obelix]">!</span>
+             </div>
           </div>
         </div>
 
-        {/* Calculation Log - Scrollable */}
-        <div className="calculation-log">
-          {calculationLog.map((log, index) => (
-            <div key={index} className={`calculation-log-item ${log.type}`}>
-              <div
-                className="log-item-title"
-                style={{ fontFamily: "AstroCity" }}
-              >
-                {log.title}
-              </div>
-              <div
-                className="log-item-effects"
-                style={{ fontFamily: "AstroCity" }}
-              >
-                {log.effects.map((effect, i) => (
-                  <span
-                    key={i}
-                    className={`log-item-effect ${
-                      effect.isPositive ? "positive" : "negative"
-                    }`}
-                  >
-                    {effect.label}: {effect.value}
-                  </span>
-                ))}
-              </div>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          {[
+            { label: "LLSX", value: currentStats.FoP.toFixed(1), color: "bg-blue-100" },
+            { label: "QHSX", value: currentStats.RoP.toFixed(1), color: "bg-green-100" },
+            { label: "Mâu Thuẫn", value: currentStats.Contradiction.toFixed(1), color: "bg-red-100" },
+            { label: "Tỉ Lệ", value: `${currentStats.SuccessRate.toFixed(1)}%`, color: "bg-yellow-100" },
+          ].map((stat, idx) => (
+            <div key={idx} className={`border-2 border-black p-2 flex flex-col items-center justify-center ${stat.color} shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-1`}>
+              <span className="text-xs font-bold uppercase mb-1">{stat.label}</span>
+              <span className="text-xl md:text-2xl font-[AstroCity] font-bold">{stat.value}</span>
             </div>
           ))}
-          <div ref={logEndRef} />
         </div>
 
-        {/* Evaluate Button or Result */}
-        {showEvaluateButton && !evaluationResult ? (
-          mtNotEnough ? (
-            <div className="mt-not-enough">
-              <p style={{ fontFamily: "AstroCity" }} className="mt-message">
-                Mâu Thuẫn chưa đủ để CMXH! <br />
-                <span className="text-sm">(Chưa đủ điều kiện để xuất bản)</span>
-              </p>
-              <div className="action-buttons">
-                <button
-                  className="action-button"
-                  onClick={onGoHome}
-                  style={{ fontFamily: "AstroCity" }}
-                >
-                  Về trang chủ
-                </button>
-                <button
-                  className="action-button"
-                  onClick={onPlayAgain}
-                  style={{ fontFamily: "AstroCity" }}
-                >
-                  Chơi lại
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-enough">
-              <span
-                style={{ fontFamily: "AstroCity" }}
-                className="mt-enough-text"
-              >
-                Đủ điều kiện đề xuất bản!
-                <br />
-                <span className="text-sm">
-                  (Mâu thuẫn đủ cao để tiến hành CMXH)
-                </span>
-              </span>
-              <div className="comic-brutal-button-container">
-                <button
-                  className="comic-brutal-button"
-                  onClick={handleEvaluateClick}
-                  onMouseEnter={() => setButtonHover(true)}
-                  onMouseLeave={() => setButtonHover(false)}
-                >
-                  <div className="button-inner">
-                    <span
-                      className="button-text"
-                      style={{ fontFamily: "AstroCity" }}
-                    >
-                      {buttonHover ? "C.M.X.H" : "Xuất bản"}
-                    </span>
-                    <div className="halftone-overlay"></div>
-                    <div className="ink-splatter"></div>
+        {/* Log Area */}
+        <div className="flex-1 flex flex-col min-h-0 border-4 border-black bg-gray-50 relative mb-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
+           <div className="bg-black text-white px-3 py-1 text-xs font-bold uppercase border-b-4 border-black flex justify-between items-center">
+             <span>Nhật Ký Tính Toán</span>
+             <span className="text-[10px]">LOG_ID_#{Math.floor(Math.random() * 1000)}</span>
+           </div>
+           <div className="flex-1 overflow-y-auto p-4 custom-scrollbar space-y-3">
+              {calculationLog.map((log, index) => (
+                <div key={index} className="border-b-2 border-dashed border-gray-300 pb-2 last:border-0">
+                  <div className="font-bold text-sm uppercase mb-1 font-[AstroCity] flex items-center gap-2">
+                    <span className="w-2 h-2 bg-black rounded-full inline-block"></span>
+                    {log.title}
                   </div>
-                  <div className="button-shadow"></div>
-                  <div className="button-frame"></div>
-                </button>
-              </div>
-            </div>
-          )
-        ) : null}
+                  <div className="flex flex-wrap gap-2 pl-4">
+                    {log.effects.map((effect, i) => (
+                      <span
+                        key={i}
+                        className={`text-xs px-2 py-0.5 border border-black font-bold ${
+                          effect.isPositive ? "bg-green-200" : "bg-red-200"
+                        }`}
+                      >
+                        {effect.label}: {effect.value}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div ref={logEndRef} />
+           </div>
+        </div>
+
+        {/* Action Area */}
+        <div className="mt-auto flex justify-center">
+          {showEvaluateButton && !evaluationResult ? (
+             mtNotEnough ? (
+               <div className="text-center w-full">
+                 <div className="bg-red-100 border-2 border-red-500 p-2 mb-3 text-red-600 font-bold text-sm uppercase">
+                   Mâu thuẫn chưa đủ để kích hoạt Cách Mạng Xã Hội!
+                 </div>
+                 <div className="flex gap-4 justify-center">
+                   <button onClick={onGoHome} className="comic-button px-6 py-2 border-2 border-black hover:bg-gray-200 text-black bg-white font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">Về Trang Chủ</button>
+                   <button onClick={onPlayAgain} className="comic-button px-6 py-2 border-2 border-black bg-black text-white hover:bg-gray-800 font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">Chơi Lại</button>
+                 </div>
+               </div>
+             ) : (
+               <div className="w-full flex flex-col items-center gap-2">
+                  <div className="text-sm font-bold uppercase text-green-600 animate-pulse bg-green-100 px-2 py-1 border border-green-600">
+                    Đủ điều kiện xuất bản!
+                  </div>
+                  <button
+                    className="comic-button text-xl md:text-2xl px-8 py-3 border-4 border-black bg-yellow-400 hover:bg-yellow-300 hover:scale-105 transition-transform shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] w-full md:w-auto font-[Obelix] uppercase tracking-wider"
+                    onClick={handleEvaluateClick}
+                    onMouseEnter={() => setButtonHover(true)}
+                    onMouseLeave={() => setButtonHover(false)}
+                  >
+                    {buttonHover ? "TIẾN HÀNH C.M.X.H" : "XUẤT BẢN NGAY"}
+                  </button>
+               </div>
+             )
+          ) : null}
+        </div>
       </div>
 
-      {/* Transition Effect */}
+      {/* Transition Effect Overlay */}
       {showTransition && (
-        <div className="revolution-transition">
-          <div className="transition-content">
-            <h1 style={{ fontFamily: "Obelix" }}>CÁCH MẠNG XÃ HỘI!</h1>
-            <div className="transition-animation"></div>
-          </div>
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm">
+           <div className="text-center animate-bounce">
+             <h1 className="text-5xl md:text-6xl text-white font-[Obelix] uppercase drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]">
+               CÁCH MẠNG<br/>XÃ HỘI!
+             </h1>
+           </div>
         </div>
       )}
 
-      {/* Result Popup */}
+      {/* Result Popup Overlay */}
       {showResultPopup && evaluationResult && (
-        <div className="result-popup-overlay">
-          <div className="result-popup">
-            <h2
-              style={{ fontFamily: "Obelix" }}
-              className={evaluationResult.won ? "success" : "failure"}
-            >
-              {evaluationResult.won ? "✓ THÀNH CÔNG!" : "✗ THẤT BẠI"}
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="comic-panel bg-white p-6 max-w-md w-full shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] text-center border-4 border-black relative">
+            <div className="absolute -top-4 -left-4 bg-yellow-400 border-2 border-black px-3 py-1 font-bold uppercase transform -rotate-6 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+              KẾT QUẢ
+            </div>
+            <h2 className={`text-4xl font-[Obelix] mb-4 uppercase ${evaluationResult.won ? "text-green-600" : "text-red-600"}`}>
+              {evaluationResult.won ? "THÀNH CÔNG!" : "THẤT BẠI"}
             </h2>
-            <p style={{ fontFamily: "AstroCity" }}>
-              {evaluationResult.message}
-            </p>
-            <div className="popup-buttons">
-              <button
-                className="popup-button"
-                onClick={onGoHome}
-                style={{ fontFamily: "AstroCity" }}
-              >
-                Về trang chủ
-              </button>
-              <button
-                className="popup-button primary"
-                onClick={onPlayAgain}
-                style={{ fontFamily: "AstroCity" }}
-              >
-                {evaluationResult.won ? "Tiếp tục" : "Chơi lại"}
-              </button>
+            <div className="bg-gray-100 border-2 border-black p-4 mb-6">
+              <p className="text-lg font-bold font-[AstroCity]">{evaluationResult.message}</p>
+            </div>
+            <div className="flex gap-4 justify-center">
+               <button onClick={onGoHome} className="comic-button px-4 py-2 border-2 border-black bg-white text-black hover:bg-gray-100 font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">Trang Chủ</button>
+               <button onClick={onPlayAgain} className="comic-button px-4 py-2 border-2 border-black bg-black text-white hover:bg-gray-800 font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all">
+                 {evaluationResult.won ? "Tiếp Tục" : "Chơi Lại"}
+               </button>
             </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

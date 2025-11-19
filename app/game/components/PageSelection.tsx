@@ -40,12 +40,7 @@ export function PageSelection({
               className="page-image-vertical"
               style={{ backgroundImage: `url(${page.imageUrl})` }}
             />
-            <h3
-              style={{ fontFamily: "CCDigitalDelivery" }}
-              className="page-title"
-            >
-              {page.name}
-            </h3>
+
           </div>
         ))}
       </div>

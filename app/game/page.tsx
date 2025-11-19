@@ -360,12 +360,13 @@ export default function GamePage() {
   } | null>(null);
   const chapterInfoRef = useRef<HTMLDivElement>(null);
   const chapterSlotsRef = useRef<HTMLDivElement>(null);
+  const gameRightScrollRef = useRef<HTMLDivElement>(null);
 
   const maxRounds = chapterSlots.filter((slot) => !slot.isFixed).length;
 
   // Update current page based on scroll position
   useEffect(() => {
-    const gameRight = document.querySelector(".game-right");
+    const gameRight = gameRightScrollRef.current;
     if (!gameRight) return;
 
     const handleScroll = () => {
@@ -376,9 +377,10 @@ export default function GamePage() {
 
       const scrollTop = gameRight.scrollTop;
       const chapterInfoHeight = chapterInfoPage.offsetHeight;
+      const containerRect = gameRight.getBoundingClientRect();
 
       // Check if we're viewing the chapter info page (page 0)
-      if (scrollTop < chapterInfoHeight / 2) {
+      if (scrollTop < chapterInfoHeight - 100) {
         setCurrentChapterPage(0);
         return;
       }
@@ -388,9 +390,8 @@ export default function GamePage() {
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i] as HTMLElement;
         const rect = slot.getBoundingClientRect();
-        const containerRect = gameRight.getBoundingClientRect();
 
-        // Check if slot is in the viewport (at least 50% visible)
+        // Check if slot is in the viewport (centered or near center)
         if (
           rect.top < containerRect.top + containerRect.height / 2 &&
           rect.bottom > containerRect.top + containerRect.height / 2
@@ -401,9 +402,12 @@ export default function GamePage() {
       }
     };
 
+    // Initial check
+    handleScroll();
+
     gameRight.addEventListener("scroll", handleScroll);
     return () => gameRight.removeEventListener("scroll", handleScroll);
-  }, [chapterInfoRef, chapterSlotsRef]);
+  }, []);
 
   // Scroll to specific chapter page
   const handleNavigateToPage = (pageIndex: number) => {
@@ -951,237 +955,250 @@ export default function GamePage() {
   const allSlotsFilled = chapterSlots.every((slot) => slot.page !== null);
 
   return (
-    <div className="game-container">
-      {/* Left section - 2/3 width */}
-      <div className="game-left">
-        <button
-          className="reroll-button"
-          onClick={handleReroll}
-          disabled={rerollsLeft === 0 || gameCompleted}
-          title={`Reroll (${rerollsLeft} left)`}
-        >
-          <svg
-            fill="#000000"
-            viewBox="0 0 1920 1920"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
-            <g
-              id="SVGRepo_tracerCarrier"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            ></g>
-            <g id="SVGRepo_iconCarrier">
-              <path
-                d="M320.006 962.032c0 352.866 287.052 639.974 640.026 639.974 173.767 0 334.093-69.757 451.938-188.072l-211.928-211.912h480.019v479.981l-155.046-155.114C1377.649 1674.883 1177.24 1762 960.032 1762 518.814 1762 160 1403.134 160 962.032ZM959.968 162C1401.186 162 1760 520.866 1760 961.968h-160.006c0-352.866-287.052-639.974-640.026-639.974-173.767 0-334.093 69.757-451.938 188.072l211.928 211.912H239.94V241.997L394.985 397.03C542.351 249.117 742.76 162 959.968 162Z"
-                fillRule="evenodd"
-              ></path>
-            </g>
-          </svg>
-          <span style={{ fontFamily: "AstroCity" }} className="reroll-count">
-            {rerollsLeft}
-          </span>
-        </button>
+    <div className="h-screen w-screen flex items-center justify-center overflow-hidden p-2 md:p-4">
+      <div className="w-full max-w-[1450px] h-full md:h-[98vh] flex flex-row gap-2">
+        {/* Left section - Workspace */}
+        <div className="flex flex-col flex-1 h-full relative bg-[url('/image/halftone.png')] bg-repeat">
+          <div className="absolute inset-0 pointer-events-none"></div>
 
+          <div className="relative z-10 flex flex-col h-full">
+            {/* Header Bar */}
+            <div className="game-header-bar flex justify-between items-center p-4">
+              <div className="game-header-left flex flex-col">
+                <h1
+                  style={{ fontFamily: "Obelix" }}
+                  className="text-3xl md:text-4xl leading-none uppercase text-black drop-shadow-[2px_2px_0px_rgba(0,0,0,0.2)]"
+                >
+                  Cách Mạng
+                  <br />
+                  Xã Hội
+                </h1>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="bg-black text-white px-2 py-0.5 text-xs font-bold uppercase -rotate-2">
+                    Tác giả
+                  </span>
+                  <p
+                    style={{ fontFamily: "CCDigitalDelivery" }}
+                    className="text-lg font-bold uppercase"
+                  >
+                    {playerName}
+                  </p>
+                </div>
+              </div>
+
+              <div className="game-header-center hidden md:block">
+                <div className="comic-panel px-4 py-2 bg-white -rotate-1">
+                  <p
+                    style={{ fontFamily: "CCDigitalDelivery" }}
+                    className="text-center font-bold uppercase text-sm"
+                  >
+                    Chương {levelData.metadata.chapterNumber}
+                    <br />
+                    <span className="text-xl text-red-600">
+                      {levelData.metadata.chapterName}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="game-header-right flex flex-col items-end gap-2">
+                <div className="flex items-center gap-2">
+                  <button
+                    className="comic-button w-10 h-10 flex items-center justify-center hover:bg-black hover:text-white transition-colors"
+                    onClick={() => setIsInfoOpen(true)}
+                  >
+                    <span className="text-2xl font-bold">?</span>
+                  </button>
+                  <button
+                    className="comic-button w-10 h-10 flex items-center justify-center border-[3px] border-black hover:bg-black hover:text-white transition-colors relative"
+                    onClick={handleReroll}
+                    disabled={rerollsLeft === 0 || gameCompleted}
+                    title={`Reroll (${rerollsLeft} left)`}
+                  >
+                    <span className="text-xl">🎲</span>
+                    <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full border-2 border-black font-bold">
+                      {rerollsLeft}
+                    </span>
+                  </button>
+                </div>
+                <div className="bg-black text-white px-3 py-1 text-xs font-bold uppercase skew-x-[-10deg]">
+                  Trang {round - 1}/{maxRounds}
+                </div>
+              </div>
+            </div>
+
+            {/* Main Workspace Area */}
+            <div className="game-main-area flex-1 overflow-y-auto p-4 relative">
+              {hasStartedCalculation ? (
+                <CalculationDisplay
+                  currentStats={currentStats}
+                  calculationLog={calculationLog}
+                  onEvaluate={handleEvaluate}
+                  showEvaluateButton={showEvaluateButton}
+                  evaluationResult={evaluationResult}
+                  minContradictionToWin={
+                    levelData.metadata.minContradictionToWin
+                  }
+                  onGoHome={() => (window.location.href = "/")}
+                  onPlayAgain={() => window.location.reload()}
+                />
+              ) : selectedPage ? (
+                <SelectedCardInfo page={selectedPage} />
+              ) : !allSlotsFilled ? (
+                <div className="h-full flex flex-col items-center justify-center border-[3px] border-dashed border-gray-300 m-10 rounded-lg bg-white/50">
+                  <p
+                    style={{ fontFamily: "AstroCity" }}
+                    className="text-2xl text-gray-400 uppercase"
+                  >
+                    Chọn trang truyện bên dưới
+                  </p>
+                  <p className="text-gray-400 font-bold mt-2">
+                    để xem chi tiết
+                  </p>
+                </div>
+              ) : allSlotsFilled ? (
+                <div className="h-full flex items-center justify-center">
+                  <button
+                    className="comic-button text-2xl px-8 py-4 border-[3px] border-black bg-yellow-400 hover:bg-yellow-300 hover:scale-105 transition-transform shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                    onClick={handlePublish}
+                  >
+                    XUẤT BẢN CHƯƠNG TRUYỆN
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {/* Card Selection Area */}
+            {!hasStartedCalculation && !allSlotsFilled && (
+              <div className=" p-4">
+                <PageSelection
+                  availablePages={availablePages}
+                  selectedPage={selectedPage}
+                  onSelectPage={handleSelectPage}
+                  cardSets={levelData.cardSets}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Middle section - Navigation */}
         <Navigation
           currentPage={currentChapterPage}
           totalPages={chapterSlots.length + 1}
-          onNavigate={handleNavigateToPage}
+          onNavigate={(pageIndex) => handleNavigateToPage(pageIndex)}
           filledPages={
             new Set(
-              chapterSlots
-                .map((slot, idx) => (slot.page ? idx + 1 : -1))
-                .filter((idx) => idx !== -1)
-                .concat([0]) // Page 0 (chapter info) is always filled
+              chapterSlots.filter((s) => s.page !== null).map((s) => s.position)
             )
           }
         />
 
-        <div className="game-header-bar">
-          <div className="game-header-left">
-            <h1 style={{ fontFamily: "Obelix" }} className="game-main-title">
-              Cách Mạng
-              <br />
-              Xã Hội
-            </h1>
-            <p
-              style={{ fontFamily: "CCDigitalDelivery" }}
-              className="game-author"
+        {/* Right section - Comic Page Preview */}
+        <div className="w-[35%] h-full">
+          <div className="comic-page w-full h-full flex flex-col overflow-hidden bg-white relative">
+            <div
+              ref={gameRightScrollRef}
+              className="w-full h-full bg-white overflow-y-auto relative custom-scrollbar flex flex-col"
             >
-              Tác giả: {playerName}
-            </p>
-          </div>
-
-          <div className="game-header-center">
-            <p
-              style={{ fontFamily: "CCDigitalDelivery" }}
-              className="chapter-info"
-            >
-              Chương {levelData.metadata.chapterNumber}:<br />
-              {levelData.metadata.chapterName}
-            </p>
-          </div>
-
-          <div className="game-header-right">
-            <button className="info-button" onClick={() => setIsInfoOpen(true)}>
-              <svg
-                width="256px"
-                height="256px"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                <g
-                  id="SVGRepo_tracerCarrier"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                ></g>
-                <g id="SVGRepo_iconCarrier">
-                  {" "}
-                  <path
-                    d="M10.75 2.44995C11.45 1.85995 12.58 1.85995 13.26 2.44995L14.84 3.79995C15.14 4.04995 15.71 4.25995 16.11 4.25995H17.81C18.87 4.25995 19.74 5.12995 19.74 6.18995V7.88995C19.74 8.28995 19.95 8.84995 20.2 9.14995L21.55 10.7299C22.14 11.4299 22.14 12.5599 21.55 13.2399L20.2 14.8199C19.95 15.1199 19.74 15.6799 19.74 16.0799V17.7799C19.74 18.8399 18.87 19.7099 17.81 19.7099H16.11C15.71 19.7099 15.15 19.9199 14.85 20.1699L13.27 21.5199C12.57 22.1099 11.44 22.1099 10.76 21.5199L9.18001 20.1699C8.88001 19.9199 8.31 19.7099 7.92 19.7099H6.17C5.11 19.7099 4.24 18.8399 4.24 17.7799V16.0699C4.24 15.6799 4.04 15.1099 3.79 14.8199L2.44 13.2299C1.86 12.5399 1.86 11.4199 2.44 10.7299L3.79 9.13995C4.04 8.83995 4.24 8.27995 4.24 7.88995V6.19995C4.24 5.13995 5.11 4.26995 6.17 4.26995H7.9C8.3 4.26995 8.86 4.05995 9.16 3.80995L10.75 2.44995Z"
-                    stroke="#ff0000"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>{" "}
-                  <path
-                    d="M12 8.13V12.96"
-                    stroke="#ff0000"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>{" "}
-                  <path
-                    d="M11.9945 16H12.0035"
-                    stroke="#ff0000"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path>{" "}
-                </g>
-              </svg>
-            </button>
-            <p
-              style={{ fontFamily: "CCDigitalDelivery" }}
-              className="round-progress text-end"
-            >
-              Hoàn thành <br /> {round - 1}/{maxRounds} Trang
-            </p>
-          </div>
-        </div>
-
-        <>
-          <div className="game-main-area">
-            {hasStartedCalculation ? (
-              <CalculationDisplay
-                currentStats={currentStats}
-                calculationLog={calculationLog}
-                onEvaluate={handleEvaluate}
-                showEvaluateButton={showEvaluateButton}
-                evaluationResult={evaluationResult}
-                minContradictionToWin={levelData.metadata.minContradictionToWin}
-                onGoHome={() => (window.location.href = "/")}
-                onPlayAgain={() => window.location.reload()}
-              />
-            ) : selectedPage ? (
-              <SelectedCardInfo page={selectedPage} />
-            ) : !allSlotsFilled ? (
-              <div className="no-card-selected-placeholder">
-                <p style={{ fontFamily: "AstroCity" }}>Chọn trang truyện để xem chi tiết...</p>
+              <div className="sticky top-0 z-30 bg-white border-b-[3px] border-black p-4 text-center shadow-md">
+                <h2
+                  style={{ fontFamily: "Obelix" }}
+                  className="text-2xl uppercase"
+                >
+                  Bản Thảo
+                </h2>
               </div>
-            ) : allSlotsFilled ? (
-              <div
-                className="comic-brutal-button-container"
-                style={{ margin: "auto" }}
-              >
-                <button className="comic-brutal-button" onClick={handlePublish}>
-                  <div className="button-inner">
-                    <span
-                      className="button-text"
-                      style={{ fontFamily: "AstroCity" }}
-                    >
-                      Xem Đánh Giá
-                    </span>
-                    <div className="halftone-overlay"></div>
-                    <div className="ink-splatter"></div>
-                  </div>
-                  <div className="button-shadow"></div>
-                  <div className="button-frame"></div>
-                </button>
-              </div>
-            ) : null}
-          </div>
 
-          {!hasStartedCalculation && !allSlotsFilled ? (
-            <PageSelection
-              availablePages={availablePages}
-              selectedPage={selectedPage}
-              onSelectPage={handleSelectPage}
-              cardSets={levelData.cardSets}
-            />
-          ) : null}
-        </>
-      </div>
+              <div className="p-6 flex flex-col gap-6 min-h-0">
+                {/* Chapter Info Page - trang đầu tiên */}
+                <div
+                  className="comic-panel p-6 flex flex-col items-center justify-center text-center aspect-[3/4] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                  ref={chapterInfoRef}
+                >
+                  <span className="text-sm font-bold uppercase mb-2 border-b-2 border-black pb-1">
+                    Chương: {levelData.metadata.chapterNumber}
+                  </span>
+                  <h2
+                    style={{ fontFamily: "Obelix" }}
+                    className="text-3xl leading-tight mb-4"
+                  >
+                    {levelData.metadata.chapterName}
+                  </h2>
+                </div>
 
-      {/* Right section - 1/3 width with bg.jpg background */}
-      <div className="game-right">
-        <div className="game-right-content">
-          {/* Chapter Info Page - trang đầu tiên */}
-          <div className="chapter-info-page" ref={chapterInfoRef}>
-            <h2
-              style={{ fontFamily: "Obelix" }}
-              className="chapter-display-title"
-            >
-              Chương {levelData.metadata.chapterNumber}:<br />
-              {levelData.metadata.chapterName}
-            </h2>
-          </div>
-
-          <div className="chapter-slots" ref={chapterSlotsRef}>
-            {chapterSlots.map((slot) => (
-              <div
-                key={slot.position}
-                className={`chapter-slot ${
-                  slot.isFixed ? "fixed" : slot.page ? "filled" : "empty"
-                } ${
-                  selectedPage && !slot.isFixed && !slot.page ? "can-place" : ""
-                }`}
-                onClick={() =>
-                  !slot.isFixed && handlePlaceInSlot(slot.position)
-                }
-              >
-                <div className="slot-number">{slot.position}</div>
-                {slot.page ? (
-                  <>
+                <div
+                  className="chapter-slots flex flex-col gap-6"
+                  ref={chapterSlotsRef}
+                >
+                  {chapterSlots.map((slot) => (
                     <div
-                      className="slot-image"
-                      style={{ backgroundImage: `url(${slot.page.imageUrl})` }}
-                    />
-                    <div className="slot-info">
-                      <h4 style={{ fontFamily: "AstroCity" }}>
-                        {slot.page.name}
-                      </h4>
-                      <p>{slot.page.description}</p>
+                      key={slot.position}
+                      className={`comic-panel aspect-[9/16] relative transition-all duration-300 
+                        ${
+                          slot.isFixed
+                            ? "bg-gray-100"
+                            : slot.page
+                            ? "bg-white"
+                            : "bg-gray-50 border-dashed"
+                        }
+                        ${
+                          selectedPage && !slot.isFixed && !slot.page
+                            ? "ring-4 ring-yellow-400 cursor-pointer hover:scale-[1.02]"
+                            : ""
+                        }
+                        ${
+                          !slot.isFixed && !slot.page
+                            ? "hover:border-dashed"
+                            : ""
+                        }
+                      `}
+                      onClick={() =>
+                        !slot.isFixed && handlePlaceInSlot(slot.position)
+                      }
+                    >
+                      <div className="absolute top-2 left-2 w-6 h-6 bg-black text-white flex items-center justify-center text-xs font-bold rounded-full z-20">
+                        {slot.position}
+                      </div>
+
+                      {slot.page ? (
+                        <div className="w-full h-full relative overflow-hidden">
+                          <div
+                            className="absolute inset-0 bg-cover bg-center"
+                            style={{
+                              backgroundImage: `url(${slot.page.imageUrl})`,
+                            }}
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center opacity-50">
+                          <span className="text-4xl mb-2">+</span>
+                          <p
+                            style={{ fontFamily: "AstroCity" }}
+                            className="uppercase"
+                          >
+                            {selectedPage
+                              ? "Đặt trang vào đây"
+                              : slot.isFixed
+                              ? "Trang cố định"
+                              : "Trang trống"}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  </>
-                ) : (
-                  <div className="empty-slot-placeholder">
-                    <p style={{ fontFamily: "AstroCity" }}>Trang trống</p>
-                  </div>
-                )}
+                  ))}
+                </div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      <InfoPopup
-        isOpen={isInfoOpen}
-        onClose={() => setIsInfoOpen(false)}
-        metadata={levelData.metadata}
-      />
+        <InfoPopup
+          isOpen={isInfoOpen}
+          onClose={() => setIsInfoOpen(false)}
+          metadata={levelData.metadata}
+        />
+      </div>
     </div>
   );
 }

@@ -90,7 +90,7 @@ body {
 .comic-page {
   background-color: var(--comic-white);
   border: var(--comic-border-width) solid var(--comic-black);
-  box-shadow: 10px 10px 0px var(--comic-black);
+  box-shadow: 6px 6px 0px var(--comic-black);
 }
 
 .comic-panel {
