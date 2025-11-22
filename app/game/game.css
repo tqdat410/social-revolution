@@ -349,7 +349,6 @@
   flex-direction: column;
   overflow-y: auto;
   padding: 1rem;
-  min-height: 0;
 }
 
 .no-card-selected-placeholder {
@@ -373,6 +372,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  max-height: 70vh;
   padding: 1rem;
 }
 
@@ -648,6 +648,16 @@
 /* Title Colors - Set 4 */
 .story-page-card.set-4 .page-title {
   color: #fbbf24;
+}
+
+/* Image Border Colors - Set Ultimate (Level 5) */
+.story-page-card.set-ultimate .page-image-vertical {
+  box-shadow: 6px 6px 0px rgba(231, 0, 11, 1);
+}
+
+/* Title Colors - Set Ultimate (Level 5) */
+.story-page-card.set-ultimate .page-title {
+  color: #e9100b;
 }
 
 /* Publish Section */

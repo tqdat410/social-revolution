@@ -8,7 +8,7 @@ const CHAPTERS = [
   { id: 2, name: "Chiếm hữu nô lệ" },
   { id: 3, name: "Phong kiến" },
   { id: 4, name: "Tư bản chủ nghĩa" },
-  { id: 5, name: "Xã hội chủ nghĩa" },
+  { id: 5, name: "Cộng sản chủ nghĩa" },
 ];
 
 export default function Home() {
@@ -34,10 +34,8 @@ export default function Home() {
     <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
       {/* Main Comic Page Container */}
       <div className="comic-page w-full max-w-4xl aspect-[3/4] md:aspect-[4/3] flex flex-col p-4 gap-4 relative overflow-hidden">
-        
         {/* Top Row: Title and Input */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-grow-[2]">
-          
           {/* Title Panel */}
           <div className="comic-panel md:col-span-2 flex flex-col items-center justify-center p-6 relative overflow-hidden">
             <div className="halftone-bg absolute inset-0 pointer-events-none"></div>
@@ -45,7 +43,9 @@ export default function Home() {
               ISSUE #111
             </div>
             <h1 className="comic-title text-5xl md:text-7xl text-center leading-tight z-10">
-              Cách Mạng<br/>Xã Hội
+              Cách Mạng
+              <br />
+              Xã Hội
             </h1>
             <p className="mt-2 font-bold text-xl italic z-10">
               "Vẽ nên các hình thái kinh tế - xã hội"
@@ -54,12 +54,18 @@ export default function Home() {
 
           {/* Input Panel */}
           <div className="comic-panel flex flex-col justify-center p-4 relative">
-            <h3 className="text-xs font-bold uppercase mb-1 text-start">Tác giả:</h3>
+            <h3 className="text-xs font-bold uppercase mb-1 text-start">
+              Tác giả:
+            </h3>
             <div className="absolute top-0 left-4 -translate-y-1/2 bg-white border-2 border-black px-3 py-1 font-bold z-20 text-xs">
               NHẬP DANH TÍNH
             </div>
-            
-            <div className={`w-full transition-transform ${shake ? "translate-x-[-5px]" : ""}`}>
+
+            <div
+              className={`w-full transition-transform ${
+                shake ? "translate-x-[-5px]" : ""
+              }`}
+            >
               <input
                 type="text"
                 placeholder="Tên của bạn..."
@@ -87,20 +93,29 @@ export default function Home() {
               key={chapter.id}
               onClick={() => setSelectedChapterId(chapter.id)}
               className={`relative flex-1 cursor-pointer transition-all duration-300 ease-in-out hover:bg-black hover:text-white group
-                ${selectedChapterId === chapter.id ? "bg-black text-white flex-[1.5]" : "bg-white text-black"}
+                ${
+                  selectedChapterId === chapter.id
+                    ? "bg-black text-white flex-[1.5]"
+                    : "bg-white text-black"
+                }
               `}
-              style={{ 
-                transform: (index === 0 || index === 4) ? "none" : "skewX(-10deg)",
-                clipPath: index === 0 
-                  ? "polygon(0 0, 100% 0, 85% 100%, 0% 100%)" 
-                  : index === 4 
-                    ? "polygon(15% 0, 100% 0, 100% 100%, 0% 100%)" 
+              style={{
+                transform:
+                  index === 0 || index === 4 ? "none" : "skewX(-10deg)",
+                clipPath:
+                  index === 0
+                    ? "polygon(0 0, 100% 0, 85% 100%, 0% 100%)"
+                    : index === 4
+                    ? "polygon(15% 0, 100% 0, 100% 100%, 0% 100%)"
                     : "none",
               }}
             >
-              <div 
+              <div
                 className="w-full h-full flex flex-col items-center justify-center p-2 text-center"
-                style={{ transform: (index === 0 || index === 4) ? "none" : "skewX(10deg)" }}
+                style={{
+                  transform:
+                    index === 0 || index === 4 ? "none" : "skewX(10deg)",
+                }}
               >
                 <span className="text-xs font-bold uppercase mb-1">Chương</span>
                 <span className="text-4xl font-[Obelix]">{chapter.id}</span>
@@ -114,22 +129,33 @@ export default function Home() {
 
         {/* Bottom Row: Start Button / Info */}
         <div className="grid grid-cols-1 gap-4 flex-grow-[1]">
-          <div 
+          <div
             className="comic-panel comic-panel-hover cursor-pointer flex items-center justify-between px-8 py-4 group"
             onClick={handleStart}
           >
             <div className="flex flex-col">
               <span className="text-sm font-bold uppercase text-gray-500 group-hover:text-black transition-colors mb-2">
-                Chương {selectedChapterId}: 
+                Chương {selectedChapterId}:
               </span>
               <span className="text-3xl md:text-4xl font-[Obelix] group-hover:underline decoration-4 underline-offset-4">
-                {CHAPTERS.find(c => c.id === selectedChapterId)?.name}
+                {CHAPTERS.find((c) => c.id === selectedChapterId)?.name}
               </span>
             </div>
-            
+
             <div className="h-12 w-12 rounded-full border-4 border-black flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-6 h-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={3}
+                stroke="currentColor"
+                className="w-6 h-6"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"
+                />
               </svg>
             </div>
           </div>
@@ -139,7 +165,6 @@ export default function Home() {
         <div className="absolute bottom-1 right-2 text-[10px] font-bold bg-white px-1">
           tqdat410@gmail.com - v0.0.1
         </div>
-
       </div>
     </div>
   );

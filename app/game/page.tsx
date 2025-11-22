@@ -8,11 +8,15 @@ import {
   ChapterSlot,
   LevelMetadata,
   LevelData,
-  LEVEL_1_DATA,
   PageEffect,
   CardSet,
   SpecialEffect,
 } from "./levelData";
+import { LEVEL_1_DATA } from "./levels/level1";
+import { LEVEL_2_DATA } from "./levels/level2";
+import { LEVEL_3_DATA } from "./levels/level3";
+import { LEVEL_4_DATA } from "./levels/level4";
+import { LEVEL_5_DATA } from "./levels/level5";
 import { CalculationDisplay } from "./components/CalculationDisplay";
 import { PageSelection } from "./components/PageSelection";
 import { Navigation } from "./components/Navigation";
@@ -312,13 +316,32 @@ function calculateAdjacentMultiplier(
 export default function GamePage() {
   const searchParams = useSearchParams();
   const playerName = searchParams.get("name") || "Player";
+  const chapterId = parseInt(searchParams.get("chapter") || "1");
 
-  const [levelData] = useState<LevelData>(LEVEL_1_DATA);
+  // Map để load đúng level data dựa trên chapter ID
+  const getLevelData = (chapter: number): LevelData => {
+    switch (chapter) {
+      case 1:
+        return LEVEL_1_DATA;
+      case 2:
+        return LEVEL_2_DATA;
+      case 3:
+        return LEVEL_3_DATA;
+      case 4:
+        return LEVEL_4_DATA;
+      case 5:
+        return LEVEL_5_DATA;
+      default:
+        return LEVEL_1_DATA;
+    }
+  };
+
+  const [levelData] = useState<LevelData>(() => getLevelData(chapterId));
   const [availablePages, setAvailablePages] = useState<StoryPage[]>(() =>
-    selectRandomCards(LEVEL_1_DATA.cardSets)
+    selectRandomCards(getLevelData(chapterId).cardSets)
   );
   const [chapterSlots, setChapterSlots] = useState<ChapterSlot[]>(
-    LEVEL_1_DATA.chapterSlots
+    getLevelData(chapterId).chapterSlots
   );
   const [selectedPage, setSelectedPage] = useState<StoryPage | null>(null);
   const [round, setRound] = useState(1);
@@ -1055,6 +1078,9 @@ export default function GamePage() {
                   <p className="text-gray-400 font-bold mt-2">
                     để xem chi tiết
                   </p>
+                  <p className="text-xl text-gray-400 font-bold mt-2">
+                    và đặt vào khung trống bên phải
+                  </p>
                 </div>
               ) : allSlotsFilled ? (
                 <div className="h-full flex items-center justify-center">
@@ -1070,7 +1096,7 @@ export default function GamePage() {
 
             {/* Card Selection Area */}
             {!hasStartedCalculation && !allSlotsFilled && (
-              <div className=" p-4">
+              <div className="p-4 max-h-[60vh] overflow-y-auto">
                 <PageSelection
                   availablePages={availablePages}
                   selectedPage={selectedPage}
