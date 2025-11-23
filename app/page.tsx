@@ -62,7 +62,7 @@ export default function Home() {
             {/* Base Content (Black Text) */}
             <div className="halftone-bg absolute inset-0 pointer-events-none opacity-20 z-0"></div>
             <div className="absolute top-2 left-2 border-2 border-black px-2 py-1 text-xs font-bold bg-white rotate-[-2deg] shadow-sm z-10">
-              ISSUE #111
+              MLN #111
             </div>
             <h1 className="comic-title text-5xl md:text-7xl text-center leading-tight z-10 text-black drop-shadow-md">
               Cách Mạng
@@ -100,7 +100,7 @@ export default function Home() {
               </h3>
               {shake && (
                 <p className="text-red-600 text-[10px] font-bold animate-pulse">
-                   * Tên phải từ 2-20 ký tự! *
+                   * Tên phải từ 2-15 ký tự! *
                 </p>
               )}
             </div>
@@ -120,7 +120,7 @@ export default function Home() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleStart();
                 }}
-                maxLength={20}
+                maxLength={15}
               />
             </div>
           </div>

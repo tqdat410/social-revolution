@@ -6,7 +6,7 @@ export const LEVEL_5_DATA: LevelData = {
     FoP: 999,
     RoP: 999,
     rounds: 50,
-    minSuccessRate: 0,
+    minSuccessRate: 1,
     chapterNumber: 5,
     chapterName: "Cộng Sản Chủ Nghĩa",
     maxRerolls: 99,
@@ -29,7 +29,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-2",
@@ -42,7 +42,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-3",
@@ -55,7 +55,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-4",
@@ -68,7 +68,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-5",
@@ -81,7 +81,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-6",
@@ -94,7 +94,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-7",
@@ -107,7 +107,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-8",
@@ -120,7 +120,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-9",
@@ -133,7 +133,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-10",
@@ -146,7 +146,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-11",
@@ -159,7 +159,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-12",
@@ -172,7 +172,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-13",
@@ -185,7 +185,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-14",
@@ -198,7 +198,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-15",
@@ -211,7 +211,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-16",
@@ -224,7 +224,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-17",
@@ -237,7 +237,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-18",
@@ -250,7 +250,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-19",
@@ -263,7 +263,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-20",
@@ -276,7 +276,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-21",
@@ -289,7 +289,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-22",
@@ -302,7 +302,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-23",
@@ -315,7 +315,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-24",
@@ -328,7 +328,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-25",
@@ -341,7 +341,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-26",
@@ -354,7 +354,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-27",
@@ -367,7 +367,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-28",
@@ -380,7 +380,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-29",
@@ -393,7 +393,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-30",
@@ -406,7 +406,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-31",
@@ -419,7 +419,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-32",
@@ -432,7 +432,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-33",
@@ -445,7 +445,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-34",
@@ -458,7 +458,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-35",
@@ -471,7 +471,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-36",
@@ -484,7 +484,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-37",
@@ -497,7 +497,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-38",
@@ -510,7 +510,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-39",
@@ -523,7 +523,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-40",
@@ -536,7 +536,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-41",
@@ -549,7 +549,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-42",
@@ -562,7 +562,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-43",
@@ -575,7 +575,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-44",
@@ -588,7 +588,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-45",
@@ -601,7 +601,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-46",
@@ -614,7 +614,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-47",
@@ -627,7 +627,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-48",
@@ -640,7 +640,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-49",
@@ -653,7 +653,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
         {
           id: "page-50",
@@ -666,7 +666,7 @@ export const LEVEL_5_DATA: LevelData = {
             { type: "FoP", operation: "+", value: 99 },
             { type: "RoP", operation: "+", value: 99 },
           ],
-          specialText: "+100% nếu có đủ 50 trang khác nhau",
+          specialText: "+99% nếu có đủ 50 trang khác nhau",
         },
       ],
     },
@@ -744,7 +744,7 @@ export const LEVEL_5_DATA: LevelData = {
       id: "ultimate-completion",
       name: "Hoàn thành 50 thẻ",
       description:
-        "Khi có đủ cả 50 thẻ trong submit, nhận +100% tỉ lệ thành công",
+        "Khi có đủ cả 50 thẻ trong submit, nhận +99% tỉ lệ thành công",
       condition: {
         type: "set-present",
         requiredCards: [
@@ -801,7 +801,7 @@ export const LEVEL_5_DATA: LevelData = {
         ],
       },
       affectsSuccessRate: true,
-      successRateChange: 100,
+      successRateChange: 99,
       isPositive: true,
     },
   ],

@@ -963,7 +963,7 @@ function GamePageContent() {
       }
     });
 
-    if (duplicateCount > 0) {
+    if (duplicateCount > 0 && levelData.levelNumber !== 5) {
       const penalty = duplicateCount * 10; // -10% per duplicate
       SuccessRate -= penalty;
 
