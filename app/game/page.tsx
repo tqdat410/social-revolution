@@ -332,7 +332,7 @@ export default function GamePage() {
   const [rerollsLeft, setRerollsLeft] = useState(0);
   const [isCalculating, setIsCalculating] = useState(false);
   const [calculationStep, setCalculationStep] = useState(0);
-  
+
   // Load Level Data Dynamically
   useEffect(() => {
     const loadData = async () => {
@@ -340,26 +340,37 @@ export default function GamePage() {
       try {
         let data: LevelData;
         switch (chapterId) {
-          case 1: data = (await import("./levels/level1")).LEVEL_1_DATA; break;
-          case 2: data = (await import("./levels/level2")).LEVEL_2_DATA; break;
-          case 3: data = (await import("./levels/level3")).LEVEL_3_DATA; break;
-          case 4: data = (await import("./levels/level4")).LEVEL_4_DATA; break;
-          case 5: data = (await import("./levels/level5")).LEVEL_5_DATA; break;
-          default: data = (await import("./levels/level1")).LEVEL_1_DATA; break;
+          case 1:
+            data = (await import("./levels/level1")).LEVEL_1_DATA;
+            break;
+          case 2:
+            data = (await import("./levels/level2")).LEVEL_2_DATA;
+            break;
+          case 3:
+            data = (await import("./levels/level3")).LEVEL_3_DATA;
+            break;
+          case 4:
+            data = (await import("./levels/level4")).LEVEL_4_DATA;
+            break;
+          case 5:
+            data = (await import("./levels/level5")).LEVEL_5_DATA;
+            break;
+          default:
+            data = (await import("./levels/level1")).LEVEL_1_DATA;
+            break;
         }
-        
+
         setLevelData(data);
-        
+
         // Collect images for preloading
         const images = new Set<string>();
-        data.cardSets.forEach(set => 
-          set.cards.forEach(card => images.add(card.imageUrl))
+        data.cardSets.forEach((set) =>
+          set.cards.forEach((card) => images.add(card.imageUrl))
         );
         setImageUrls(Array.from(images));
 
         // Initialize New Game
         initializeNewGame(data);
-
       } catch (error) {
         console.error("Failed to load level data:", error);
       } finally {
@@ -388,7 +399,7 @@ export default function GamePage() {
   // Update stats when levelData or slots change (to keep UI in sync on reload)
   useEffect(() => {
     if (!levelData) return;
-    
+
     // Calculate current stats based on filled slots
     let fop = levelData.metadata.FoP;
     let rop = levelData.metadata.RoP;
@@ -398,7 +409,7 @@ export default function GamePage() {
     // This is a simplified calculation for display purposes during gameplay
     // The full calculation happens in handlePublish
     // We can add a helper to calculate current stats if needed
-    
+
     setCurrentStats({
       FoP: fop,
       RoP: rop,
@@ -485,9 +496,9 @@ export default function GamePage() {
 
   if (showLoadingScreen) {
     return (
-      <LoadingScreen 
-        imageUrls={imageUrls} 
-        onComplete={() => setShowLoadingScreen(false)} 
+      <LoadingScreen
+        imageUrls={imageUrls}
+        onComplete={() => setShowLoadingScreen(false)}
       />
     );
   }
@@ -1025,15 +1036,29 @@ export default function GamePage() {
     setEvaluationResult({
       won,
       message: won
-        ? `Thành công! (${randomRoll.toFixed(
+        ? `Thành công! (${randomRoll.toFixed(1)} ≤ ${finalSuccessRate.toFixed(
             1
-          )} ≤ ${finalSuccessRate.toFixed(1)}%)`
-        : `Thất bại! (${randomRoll.toFixed(
+          )}%)`
+        : `Thất bại! (${randomRoll.toFixed(1)} > ${finalSuccessRate.toFixed(
             1
-          )} > ${finalSuccessRate.toFixed(1)}%)`,
+          )}%)`,
     });
 
     // Don't set showEvaluateButton back to true after evaluation
+  };
+
+  // Handle next level navigation
+  const handleNextLevel = () => {
+    if (chapterId >= 5) {
+      // Level 5 is the last level, go home
+      window.location.href = "/";
+    } else {
+      // Go to next level
+      const nextChapter = chapterId + 1;
+      window.location.href = `/game?name=${encodeURIComponent(
+        playerName
+      )}&chapter=${nextChapter}`;
+    }
   };
 
   // Check if all slots are filled
@@ -1126,6 +1151,8 @@ export default function GamePage() {
                   }
                   onGoHome={() => (window.location.href = "/")}
                   onPlayAgain={() => window.location.reload()}
+                  chapterId={chapterId}
+                  onNextLevel={handleNextLevel}
                 />
               ) : selectedPage ? (
                 <SelectedCardInfo page={selectedPage} />

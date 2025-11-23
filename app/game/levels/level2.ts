@@ -6,16 +6,16 @@ export const LEVEL_2_DATA: LevelData = {
     FoP: 50.0, // Bắt đầu cao hơn Level 1
     RoP: 80.0,
     rounds: 12,
-    minSuccessRate: 50, // Cao hơn Level 1
+    minSuccessRate: 15, // Cao hơn Level 1
     chapterNumber: 2,
     chapterName: "Chiếm Hữu Nô Lệ",
-    maxRerolls: 3,
+    maxRerolls: 5,
     minContradictionToWin: 60.0, // Yêu cầu cao hơn Level 1
   },
   cardSets: [
     {
       id: "set-1",
-      spawnRate: 45, // 40% spawn rate
+      spawnRate: 45, // 45% spawn rate
       cards: [
         {
           id: "page-1-1",

@@ -9,7 +9,7 @@ export const LEVEL_3_DATA: LevelData = {
     minSuccessRate: 50, // Cao hơn Level 2
     chapterNumber: 3,
     chapterName: "Phong Kiến",
-    maxRerolls: 3,
+    maxRerolls: 5,
     minContradictionToWin: 80.0, // Yêu cầu cao hơn Level 2
   },
   cardSets: [

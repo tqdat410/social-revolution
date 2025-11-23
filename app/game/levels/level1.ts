@@ -9,7 +9,7 @@ export const LEVEL_1_DATA: LevelData = {
     minSuccessRate: 50,
     chapterNumber: 1,
     chapterName: "Công Xã Nguyên Thủy",
-    maxRerolls: 3,
+    maxRerolls: 5,
     minContradictionToWin: 40.0,
   },
   cardSets: [
@@ -67,7 +67,7 @@ export const LEVEL_1_DATA: LevelData = {
           name: "Chia sẻ thức ăn",
           description: "Thức ăn được chia sẻ công bằng trong cộng đồng",
           imageUrl:
-            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763139561/chap1_chiase_g2j8if.webp",
+            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763873478/chap1_chiase_ehemv5.png",
           effects: [
             { type: "RoP", operation: "+", value: 1.5 },
             { type: "FoP", operation: "+", value: 0.5 },
@@ -193,7 +193,7 @@ export const LEVEL_1_DATA: LevelData = {
           name: "Xuất hiện thủ lĩnh",
           description: "Người đứng đầu bắt đầu nắm giữ quyền lực",
           imageUrl:
-            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763139563/chap1_thulinh_p91x5l.webp",
+            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763873487/chap1_thulinh_wr34iy.png",
           effects: [
             { type: "RoP", operation: "+", value: 8.0 },
             { type: "Contradiction", operation: "+", value: 3.0 },
