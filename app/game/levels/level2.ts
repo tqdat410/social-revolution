@@ -6,7 +6,7 @@ export const LEVEL_2_DATA: LevelData = {
     FoP: 50.0, // Bắt đầu cao hơn Level 1
     RoP: 80.0,
     rounds: 12,
-    minSuccessRate: 15, // Cao hơn Level 1
+    minSuccessRate: 50, // Cao hơn Level 1
     chapterNumber: 2,
     chapterName: "Chiếm Hữu Nô Lệ",
     maxRerolls: 5,
