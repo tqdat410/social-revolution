@@ -75,7 +75,7 @@ export function InfoPopup({ isOpen, onClose, metadata }: InfoPopupProps) {
               : {metadata.maxRerolls} lượt làm mới trang truyện
             </li>
             <li style={{ marginTop: "0.5rem" }}>
-              <strong>Độ hiếm trang truyện:</strong> {" "}
+              <strong>Tỉ lệ xuất hiện của trang truyện:</strong> {" "}
                 <span style={{ color: "#ffffff", fontWeight: "bold", backgroundColor: "#4ade80", padding: "0.2rem" }}>
                   40%
                 </span> {" "}

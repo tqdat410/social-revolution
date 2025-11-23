@@ -333,6 +333,8 @@ function GamePageContent() {
   const [isCalculating, setIsCalculating] = useState(false);
   const [calculationStep, setCalculationStep] = useState(0);
 
+
+
   // Load Level Data Dynamically
   useEffect(() => {
     const loadData = async () => {
@@ -371,6 +373,7 @@ function GamePageContent() {
 
         // Initialize New Game
         initializeNewGame(data);
+        setIsInfoOpen(true);
       } catch (error) {
         console.error("Failed to load level data:", error);
       } finally {
