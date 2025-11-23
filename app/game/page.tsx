@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import "./game.css";
 import {
   StoryPage,
@@ -310,7 +310,7 @@ function calculateAdjacentMultiplier(
   };
 }
 
-export default function GamePage() {
+function GamePageContent() {
   const searchParams = useSearchParams();
   const playerName = searchParams.get("name") || "Player";
   const chapterId = parseInt(searchParams.get("chapter") || "1");
@@ -1315,5 +1315,24 @@ export default function GamePage() {
         />
       </div>
     </div>
+  );
+}
+
+export default function GamePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="h-screen w-screen flex items-center justify-center bg-white">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-black border-t-transparent mx-auto mb-4"></div>
+            <p className="text-xl font-bold uppercase font-[Obelix]">
+              Đang tải...
+            </p>
+          </div>
+        </div>
+      }
+    >
+      <GamePageContent />
+    </Suspense>
   );
 }
