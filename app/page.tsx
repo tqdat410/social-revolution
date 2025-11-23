@@ -16,6 +16,23 @@ export default function Home() {
   const [selectedChapterId, setSelectedChapterId] = useState(1);
   const [shake, setShake] = useState(false);
   const router = useRouter();
+  
+  // Flashlight state for Title Panel
+  const [titleMousePos, setTitleMousePos] = useState({ x: 0, y: 0 });
+  const [isHoveringTitle, setIsHoveringTitle] = useState(false);
+
+  const handleTitleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setTitleMousePos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+    setIsHoveringTitle(true);
+  };
+
+  const handleTitleMouseLeave = () => {
+    setIsHoveringTitle(false);
+  };
 
   const handleStart = () => {
     if (playerName.trim().length >= 2 && playerName.trim().length <= 20) {
@@ -31,57 +48,80 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
+    <div className="min-h-screen flex items-center justify-center p-4 md:p-8 relative overflow-hidden bg-[url('/image/halftone.png')]">
       {/* Main Comic Page Container */}
-      <div className="comic-page w-full max-w-4xl aspect-[3/4] md:aspect-[4/3] flex flex-col p-4 gap-4 relative overflow-hidden">
+      <div className="comic-page w-full max-w-4xl aspect-[3/4] md:aspect-[4/3] flex flex-col p-4 gap-4 relative overflow-hidden bg-white shadow-2xl">
         {/* Top Row: Title and Input */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-grow-[2]">
-          {/* Title Panel */}
-          <div className="comic-panel md:col-span-2 flex flex-col items-center justify-center p-6 relative overflow-hidden">
-            <div className="halftone-bg absolute inset-0 pointer-events-none"></div>
-            <div className="absolute top-2 left-2 border-2 border-black px-2 py-1 text-xs font-bold bg-white rotate-[-2deg]">
+          {/* Title Panel with Flashlight Effect */}
+          <div 
+            className="comic-panel md:col-span-2 flex flex-col items-center justify-center p-6 relative overflow-hidden bg-yellow-400"
+            onMouseMove={handleTitleMouseMove}
+            onMouseLeave={handleTitleMouseLeave}
+          >
+            {/* Base Content (Black Text) */}
+            <div className="halftone-bg absolute inset-0 pointer-events-none opacity-20 z-0"></div>
+            <div className="absolute top-2 left-2 border-2 border-black px-2 py-1 text-xs font-bold bg-white rotate-[-2deg] shadow-sm z-10">
               ISSUE #111
             </div>
-            <h1 className="comic-title text-5xl md:text-7xl text-center leading-tight z-10">
+            <h1 className="comic-title text-5xl md:text-7xl text-center leading-tight z-10 text-black drop-shadow-md">
               Cách Mạng
               <br />
               Xã Hội
             </h1>
-            <p className="mt-2 font-bold text-xl italic z-10">
+            <p className="mt-2 font-bold text-xl italic z-10 text-black">
               "Vẽ nên các hình thái kinh tế - xã hội"
             </p>
+
+            {/* Gradient Overlay Content (Revealed by Flashlight) */}
+            <div 
+              className={`absolute inset-0 z-20 flex flex-col items-center justify-center p-6 pointer-events-none transition-opacity duration-200 ${isHoveringTitle ? 'opacity-100' : 'opacity-0'}`}
+              style={{
+                maskImage: `radial-gradient(circle 120px at ${titleMousePos.x}px ${titleMousePos.y}px, black 0%, transparent 100%)`,
+                WebkitMaskImage: `radial-gradient(circle 120px at ${titleMousePos.x}px ${titleMousePos.y}px, black 0%, transparent 100%)`,
+              }}
+            >
+              <h1 className="comic-title text-5xl md:text-7xl text-center leading-tight text-transparent bg-clip-text bg-gradient-to-br from-yellow-600 via-orange-500 to-red-600 drop-shadow-none">
+                Cách Mạng
+                <br />
+                Xã Hội
+              </h1>
+              <p className="mt-2 font-bold text-xl italic text-transparent bg-clip-text bg-gradient-to-br from-yellow-600 via-orange-500 to-red-600 drop-shadow-none">
+                "Vẽ nên các hình thái kinh tế - xã hội"
+              </p>
+            </div>
           </div>
 
           {/* Input Panel */}
           <div className="comic-panel flex flex-col justify-center p-4 relative">
-            <h3 className="text-xs font-bold uppercase mb-1 text-start">
-              Tác giả:
-            </h3>
+            <div className="flex items-center mb-1">
+              <h3 className="text-xs font-bold uppercase text-start">
+                Tác giả:
+              </h3>
+              {shake && (
+                <p className="text-red-600 text-[10px] font-bold animate-pulse">
+                   * Tên phải từ 2-20 ký tự! *
+                </p>
+              )}
+            </div>
             <div className="absolute top-0 left-4 -translate-y-1/2 bg-white border-2 border-black px-3 py-1 font-bold z-20 text-xs">
               NHẬP DANH TÍNH
             </div>
 
             <div
-              className={`w-full transition-transform ${
-                shake ? "translate-x-[-5px]" : ""
-              }`}
+              className={`w-full transition-transform`}
             >
               <input
                 type="text"
                 placeholder="Tên của bạn..."
                 className="comic-input w-full p-2 text-lg text-center uppercase mb-2"
                 value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
+                onChange={(e) => setPlayerName(e.target.value.toUpperCase())}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") handleStart();
                 }}
                 maxLength={20}
               />
-              {shake && (
-                <p className="text-red-600 text-[10px] font-bold text-center animate-pulse">
-                  * Tên phải từ 2-20 ký tự! *
-                </p>
-              )}
             </div>
           </div>
         </div>

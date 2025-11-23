@@ -85,6 +85,7 @@ body {
   background-size: 20px 20px;
   color: var(--comic-black);
   font-family: "CCDigitalDelivery", sans-serif;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5.5 3L19 16.5L13 16.5L17 24.5L14.5 25.5L10.5 17.5L5.5 22.5Z' fill='black' stroke='white' stroke-width='2'/%3E%3C/svg%3E") 0 0, auto;
 }
 
 .comic-page {
@@ -108,7 +109,7 @@ body {
 .comic-title {
   font-family: "Obelix", sans-serif;
   text-transform: uppercase;
-  -webkit-text-stroke: 1px var(--comic-black);
+  -webkit-text-stroke: 0px var(--comic-black);
 }
 
 .comic-input {

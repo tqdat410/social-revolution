@@ -12,11 +12,8 @@ import {
   CardSet,
   SpecialEffect,
 } from "./levelData";
-import { LEVEL_1_DATA } from "./levels/level1";
-import { LEVEL_2_DATA } from "./levels/level2";
-import { LEVEL_3_DATA } from "./levels/level3";
-import { LEVEL_4_DATA } from "./levels/level4";
-import { LEVEL_5_DATA } from "./levels/level5";
+import { LoadingScreen } from "./components/LoadingScreen";
+
 import { CalculationDisplay } from "./components/CalculationDisplay";
 import { PageSelection } from "./components/PageSelection";
 import { Navigation } from "./components/Navigation";
@@ -318,46 +315,98 @@ export default function GamePage() {
   const playerName = searchParams.get("name") || "Player";
   const chapterId = parseInt(searchParams.get("chapter") || "1");
 
-  // Map để load đúng level data dựa trên chapter ID
-  const getLevelData = (chapter: number): LevelData => {
-    switch (chapter) {
-      case 1:
-        return LEVEL_1_DATA;
-      case 2:
-        return LEVEL_2_DATA;
-      case 3:
-        return LEVEL_3_DATA;
-      case 4:
-        return LEVEL_4_DATA;
-      case 5:
-        return LEVEL_5_DATA;
-      default:
-        return LEVEL_1_DATA;
-    }
-  };
+  const [levelData, setLevelData] = useState<LevelData | null>(null);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [showLoadingScreen, setShowLoadingScreen] = useState(true);
 
-  const [levelData] = useState<LevelData>(() => getLevelData(chapterId));
-  const [availablePages, setAvailablePages] = useState<StoryPage[]>(() =>
-    selectRandomCards(getLevelData(chapterId).cardSets)
-  );
-  const [chapterSlots, setChapterSlots] = useState<ChapterSlot[]>(
-    getLevelData(chapterId).chapterSlots
-  );
+  // Game State
+  const [availablePages, setAvailablePages] = useState<StoryPage[]>([]);
+  const [chapterSlots, setChapterSlots] = useState<ChapterSlot[]>([]);
   const [selectedPage, setSelectedPage] = useState<StoryPage | null>(null);
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [gameCompleted, setGameCompleted] = useState(false);
   const [currentChapterPage, setCurrentChapterPage] = useState(0);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
-  const [rerollsLeft, setRerollsLeft] = useState(levelData.metadata.maxRerolls);
+  const [rerollsLeft, setRerollsLeft] = useState(0);
   const [isCalculating, setIsCalculating] = useState(false);
   const [calculationStep, setCalculationStep] = useState(0);
+  
+  // Load Level Data Dynamically
+  useEffect(() => {
+    const loadData = async () => {
+      setIsLoadingData(true);
+      try {
+        let data: LevelData;
+        switch (chapterId) {
+          case 1: data = (await import("./levels/level1")).LEVEL_1_DATA; break;
+          case 2: data = (await import("./levels/level2")).LEVEL_2_DATA; break;
+          case 3: data = (await import("./levels/level3")).LEVEL_3_DATA; break;
+          case 4: data = (await import("./levels/level4")).LEVEL_4_DATA; break;
+          case 5: data = (await import("./levels/level5")).LEVEL_5_DATA; break;
+          default: data = (await import("./levels/level1")).LEVEL_1_DATA; break;
+        }
+        
+        setLevelData(data);
+        
+        // Collect images for preloading
+        const images = new Set<string>();
+        data.cardSets.forEach(set => 
+          set.cards.forEach(card => images.add(card.imageUrl))
+        );
+        setImageUrls(Array.from(images));
+
+        // Initialize New Game
+        initializeNewGame(data);
+
+      } catch (error) {
+        console.error("Failed to load level data:", error);
+      } finally {
+        setIsLoadingData(false);
+      }
+    };
+
+    loadData();
+  }, [chapterId]);
+
+  const initializeNewGame = (data: LevelData) => {
+    setAvailablePages(selectRandomCards(data.cardSets));
+    setChapterSlots(data.chapterSlots);
+    setRound(1);
+    setRerollsLeft(data.metadata.maxRerolls);
+  };
+
+  // Stats State
   const [currentStats, setCurrentStats] = useState({
-    FoP: levelData.metadata.FoP,
-    RoP: levelData.metadata.RoP,
-    Contradiction: levelData.metadata.FoP - levelData.metadata.RoP,
-    SuccessRate: levelData.metadata.minSuccessRate,
+    FoP: 0,
+    RoP: 0,
+    Contradiction: 0,
+    SuccessRate: 0,
   });
+
+  // Update stats when levelData or slots change (to keep UI in sync on reload)
+  useEffect(() => {
+    if (!levelData) return;
+    
+    // Calculate current stats based on filled slots
+    let fop = levelData.metadata.FoP;
+    let rop = levelData.metadata.RoP;
+    let contradiction = fop - rop;
+    let successRate = levelData.metadata.minSuccessRate;
+
+    // This is a simplified calculation for display purposes during gameplay
+    // The full calculation happens in handlePublish
+    // We can add a helper to calculate current stats if needed
+    
+    setCurrentStats({
+      FoP: fop,
+      RoP: rop,
+      Contradiction: contradiction,
+      SuccessRate: successRate,
+    });
+  }, [levelData, chapterSlots]);
+
   const [calculationLog, setCalculationLog] = useState<
     Array<{
       title: string;
@@ -384,8 +433,6 @@ export default function GamePage() {
   const chapterInfoRef = useRef<HTMLDivElement>(null);
   const chapterSlotsRef = useRef<HTMLDivElement>(null);
   const gameRightScrollRef = useRef<HTMLDivElement>(null);
-
-  const maxRounds = chapterSlots.filter((slot) => !slot.isFixed).length;
 
   // Update current page based on scroll position
   useEffect(() => {
@@ -430,7 +477,22 @@ export default function GamePage() {
 
     gameRight.addEventListener("scroll", handleScroll);
     return () => gameRight.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isLoadingData, showLoadingScreen]);
+
+  if (isLoadingData || !levelData) {
+    return <div className="loading-container">Loading...</div>;
+  }
+
+  if (showLoadingScreen) {
+    return (
+      <LoadingScreen 
+        imageUrls={imageUrls} 
+        onComplete={() => setShowLoadingScreen(false)} 
+      />
+    );
+  }
+
+  const maxRounds = chapterSlots.filter((slot) => !slot.isFixed).length;
 
   // Scroll to specific chapter page
   const handleNavigateToPage = (pageIndex: number) => {
@@ -466,7 +528,7 @@ export default function GamePage() {
 
   // Reroll cards
   const handleReroll = () => {
-    if (rerollsLeft > 0) {
+    if (rerollsLeft > 0 && levelData) {
       setRerollsLeft(rerollsLeft - 1);
       setAvailablePages(selectRandomCards(levelData.cardSets));
       setSelectedPage(null);
@@ -494,7 +556,7 @@ export default function GamePage() {
     setRound(nextRound);
 
     // Tạo 3 card mới nếu chưa hết vòng
-    if (nextRound <= maxRounds) {
+    if (nextRound <= maxRounds && levelData) {
       setAvailablePages(selectRandomCards(levelData.cardSets));
       // Không reset rerolls - dùng cho toàn bộ ván
     } else {
@@ -963,10 +1025,10 @@ export default function GamePage() {
     setEvaluationResult({
       won,
       message: won
-        ? `Thành công! (Tung: ${randomRoll.toFixed(
+        ? `Thành công! (${randomRoll.toFixed(
             1
           )} ≤ ${finalSuccessRate.toFixed(1)}%)`
-        : `Thất bại! (Tung: ${randomRoll.toFixed(
+        : `Thất bại! (${randomRoll.toFixed(
             1
           )} > ${finalSuccessRate.toFixed(1)}%)`,
     });
@@ -1079,7 +1141,7 @@ export default function GamePage() {
                     để xem chi tiết
                   </p>
                   <p className="text-xl text-gray-400 font-bold mt-2">
-                    và đặt vào khung trống bên phải
+                    và đặt vào trang trống ở bản thảo
                   </p>
                 </div>
               ) : allSlotsFilled ? (
@@ -1088,7 +1150,7 @@ export default function GamePage() {
                     className="comic-button text-2xl px-8 py-4 border-[3px] border-black bg-yellow-400 hover:bg-yellow-300 hover:scale-105 transition-transform shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                     onClick={handlePublish}
                   >
-                    XUẤT BẢN CHƯƠNG TRUYỆN
+                    XEM ĐÁNH GIÁ
                   </button>
                 </div>
               ) : null}
@@ -1204,7 +1266,7 @@ export default function GamePage() {
                             className="uppercase"
                           >
                             {selectedPage
-                              ? "Đặt trang vào đây"
+                              ? "Đặt trang truyện vào đây"
                               : slot.isFixed
                               ? "Trang cố định"
                               : "Trang trống"}

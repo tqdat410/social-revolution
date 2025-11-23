@@ -6,7 +6,7 @@ export const LEVEL_4_DATA: LevelData = {
     FoP: 200.0, // Bắt đầu cao hơn Level 3
     RoP: 300.0,
     rounds: 20,
-    minSuccessRate: 20, // Cao hơn Level 3
+    minSuccessRate: 50, // Cao hơn Level 3
     chapterNumber: 4,
     chapterName: "Tư Bản Chủ Nghĩa",
     maxRerolls: 3,

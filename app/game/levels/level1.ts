@@ -6,7 +6,7 @@ export const LEVEL_1_DATA: LevelData = {
     FoP: 10.0,
     RoP: 20.0,
     rounds: 12,
-    minSuccessRate: 10,
+    minSuccessRate: 50,
     chapterNumber: 1,
     chapterName: "Công Xã Nguyên Thủy",
     maxRerolls: 3,
@@ -15,7 +15,7 @@ export const LEVEL_1_DATA: LevelData = {
   cardSets: [
     {
       id: "set-1",
-      spawnRate: 45,
+      spawnRate: 40,
       cards: [
         {
           id: "page-1-1",
@@ -90,7 +90,7 @@ export const LEVEL_1_DATA: LevelData = {
     },
     {
       id: "set-3",
-      spawnRate: 22,
+      spawnRate: 25,
       cards: [
         {
           id: "page-3-1",
@@ -143,7 +143,7 @@ export const LEVEL_1_DATA: LevelData = {
     },
     {
       id: "set-4",
-      spawnRate: 3,
+      spawnRate: 5,
       cards: [
         {
           id: "page-4-1",
