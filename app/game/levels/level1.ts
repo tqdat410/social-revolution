@@ -22,7 +22,7 @@ export const LEVEL_1_DATA: LevelData = {
           name: "Công cụ đá",
           description: "Công cụ đá sơ khai xuất hiện lần đầu tiên!",
           imageUrl:
-            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763139560/chap1_doda1_el5j5t.webp",
+            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1764506121/chap1_doda1_2_mfrbmy.webp",
           effects: [
             { type: "FoP", operation: "+", value: 5.0 },
             { type: "RoP", operation: "+", value: 1.0 },
@@ -46,7 +46,7 @@ export const LEVEL_1_DATA: LevelData = {
           name: "Hái lượm tự nhiên",
           description: "Hái lượm và thu thập thực vật tự nhiên",
           imageUrl:
-            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763139556/chap1_hailuom_ydf47a.webp",
+            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1764506123/chap1_hailuom_2_vvpolf.webp",
           effects: [
             { type: "FoP", operation: "+", value: 0.6 },
             { type: "RoP", operation: "+", value: 0.5 },
@@ -150,7 +150,7 @@ export const LEVEL_1_DATA: LevelData = {
           name: "Công cụ sắt",
           description: "Rèn công cụ từ sắt, mạnh hơn đồng",
           imageUrl:
-            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763139557/chap1_dosat_q8pfps.webp",
+            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1764506122/chap1_dosat_2_fhqfho.webp",
           effects: [
             { type: "FoP", operation: "+", value: 20.0 },
             { type: "RoP", operation: "+", value: 5.0 },
@@ -241,7 +241,7 @@ export const LEVEL_1_DATA: LevelData = {
           name: "Đồ đá 2.0",
           description: "Mài nhẵn đá để công cụ sắc bén hơn",
           imageUrl:
-            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1763139564/chap1_doda2_hsqbqx.webp",
+            "https://res.cloudinary.com/do6szo7zy/image/upload/c_scale,w_600,q_auto:low,f_auto/v1764506122/chap1_doda2_2_vob4lk.webp",
           effects: [
             { type: "FoP", operation: "+", value: 12.0 },
             { type: "RoP", operation: "+", value: 4.0 },

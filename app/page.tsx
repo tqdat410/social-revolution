@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { getLevelProgress, isLevelUnlocked } from "@/lib/level-progress";
 
 const CHAPTERS = [
   { id: 1, name: "Công xã nguyên thủy" },
@@ -15,7 +16,18 @@ export default function Home() {
   const [playerName, setPlayerName] = useState("");
   const [selectedChapterId, setSelectedChapterId] = useState(1);
   const [shake, setShake] = useState(false);
+  const [unlockedLevels, setUnlockedLevels] = useState<number[]>([1]);
   const router = useRouter();
+  
+  // Load progress on mount
+  useEffect(() => {
+    const progress = getLevelProgress();
+    setUnlockedLevels(progress.unlockedLevels);
+    // Set initial selection to the first unlocked level
+    if (progress.unlockedLevels.length > 0) {
+      setSelectedChapterId(progress.unlockedLevels[0]);
+    }
+  }, []);
   
   // Flashlight state for Title Panel
   const [titleMousePos, setTitleMousePos] = useState({ x: 0, y: 0 });
@@ -128,43 +140,77 @@ export default function Home() {
 
         {/* Middle Row: 5 Skewed Chapter Panels */}
         <div className="flex gap-2 flex-grow-[3] overflow-hidden px-4 py-2">
-          {CHAPTERS.map((chapter, index) => (
-            <div
-              key={chapter.id}
-              onClick={() => setSelectedChapterId(chapter.id)}
-              className={`relative flex-1 cursor-pointer transition-all duration-300 ease-in-out hover:bg-black hover:text-white group
-                ${
-                  selectedChapterId === chapter.id
-                    ? "bg-black text-white flex-[1.5]"
-                    : "bg-white text-black"
-                }
-              `}
-              style={{
-                transform:
-                  index === 0 || index === 4 ? "none" : "skewX(-10deg)",
-                clipPath:
-                  index === 0
-                    ? "polygon(0 0, 100% 0, 85% 100%, 0% 100%)"
-                    : index === 4
-                    ? "polygon(15% 0, 100% 0, 100% 100%, 0% 100%)"
-                    : "none",
-              }}
-            >
+          {CHAPTERS.map((chapter, index) => {
+            const isUnlocked = unlockedLevels.includes(chapter.id);
+            const isSelected = selectedChapterId === chapter.id;
+            
+            return (
               <div
-                className="w-full h-full flex flex-col items-center justify-center p-2 text-center"
+                key={chapter.id}
+                onClick={() => isUnlocked && setSelectedChapterId(chapter.id)}
+                className={`relative flex-1 transition-all duration-300 ease-in-out group
+                  ${
+                    isUnlocked
+                      ? "cursor-pointer hover:bg-black hover:text-white"
+                      : "cursor-not-allowed opacity-50 grayscale"
+                  }
+                  ${
+                    isSelected && isUnlocked
+                      ? "bg-black text-white flex-[1.5]"
+                      : "bg-white text-black"
+                  }
+                `}
                 style={{
                   transform:
-                    index === 0 || index === 4 ? "none" : "skewX(10deg)",
+                    index === 0 || index === 4 ? "none" : "skewX(-10deg)",
+                  clipPath:
+                    index === 0
+                      ? "polygon(0 0, 100% 0, 85% 100%, 0% 100%)"
+                      : index === 4
+                      ? "polygon(15% 0, 100% 0, 100% 100%, 0% 100%)"
+                      : "none",
                 }}
               >
-                <span className="text-xs font-bold uppercase mb-1">Chương</span>
-                <span className="text-4xl font-[Obelix]">{chapter.id}</span>
-                <span className="text-[10px] leading-tight mt-2 font-bold uppercase hidden md:block">
-                  {chapter.name}
-                </span>
+                <div
+                  className="w-full h-full flex flex-col items-center justify-center p-2 text-center"
+                  style={{
+                    transform:
+                      index === 0 || index === 4 ? "none" : "skewX(10deg)",
+                  }}
+                >
+                  <span className="text-xs font-bold uppercase mb-1">Chương</span>
+                  <span className="text-4xl font-[Obelix]">{chapter.id}</span>
+                  <span className="text-[10px] leading-tight mt-2 font-bold uppercase hidden md:block">
+                    {chapter.name}
+                  </span>
+                </div>
+                
+                {/* Lock Overlay */}
+                {!isUnlocked && (
+                  <div 
+                    className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                    style={{
+                      transform:
+                        index === 0 || index === 4 ? "none" : "skewX(10deg)",
+                    }}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-12 h-12 text-gray-700 drop-shadow-md"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Bottom Row: Start Button / Info */}
@@ -203,7 +249,7 @@ export default function Home() {
 
         {/* Footer */}
         <div className="absolute bottom-1 right-2 text-[10px] font-bold bg-white px-1">
-          tqdat410@gmail.com - v0.0.1
+          by tranquocdat.com - v1.0.0
         </div>
       </div>
     </div>

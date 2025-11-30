@@ -19,6 +19,7 @@ import { PageSelection } from "./components/PageSelection";
 import { Navigation } from "./components/Navigation";
 import { InfoPopup } from "./components/InfoPopup";
 import { SelectedCardInfo } from "./components/SelectedCardInfo";
+import { unlockLevel } from "@/lib/level-progress";
 
 // Helper function to randomly select 3 unique cards from card sets
 function selectRandomCards(cardSets: CardSet[]): StoryPage[] {
@@ -1035,6 +1036,11 @@ function GamePageContent() {
     );
     const randomRoll = Math.random() * 100;
     const won = randomRoll <= finalSuccessRate;
+
+    // Unlock next level if won
+    if (won && chapterId < 5) {
+      unlockLevel(chapterId + 1);
+    }
 
     setEvaluationResult({
       won,
