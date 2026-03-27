@@ -325,7 +325,7 @@ export default function Home() {
   return (
     <div
       ref={homepageBackgroundRef}
-      className="homepage-animated-dots relative flex min-h-screen items-start justify-center overflow-x-hidden p-3 sm:p-4 md:p-6 lg:items-center lg:p-8"
+      className="comic-dots-background homepage-animated-dots relative flex min-h-screen items-start justify-center overflow-x-hidden p-3 sm:p-4 md:p-6 lg:items-center lg:p-8"
       onPointerMove={handleHomepagePointerMove}
       onPointerLeave={handleHomepagePointerLeave}
     >

@@ -146,11 +146,14 @@ body {
   opacity: 0.1;
 }
 
-.homepage-animated-dots {
+.comic-dots-background {
   background-color: var(--comic-white);
   background-image: radial-gradient(circle, var(--comic-black) 1px, transparent 1.6px);
   background-size: 22px 22px;
   background-position: 0 0;
+}
+
+.homepage-animated-dots {
   will-change: background-position;
 }
 

@@ -6,13 +6,15 @@ import "./game.css";
 import {
   StoryPage,
   ChapterSlot,
-  LevelMetadata,
   LevelData,
   PageEffect,
   CardSet,
   SpecialEffect,
 } from "./levelData";
-import { LoadingScreen } from "./components/LoadingScreen";
+import {
+  LoadingScreen,
+  type LoadingResource,
+} from "./components/LoadingScreen";
 
 import { CalculationDisplay } from "./components/CalculationDisplay";
 import { PageSelection } from "./components/PageSelection";
@@ -56,6 +58,26 @@ function selectRandomCards(cardSets: CardSet[]): StoryPage[] {
   }
 
   return selected;
+}
+
+function buildChapterLoadingResources(data: LevelData): LoadingResource[] {
+  const resources = new Map<string, LoadingResource>();
+
+  data.cardSets.forEach((set) => {
+    set.cards.forEach((card) => {
+      if (resources.has(card.imageUrl)) {
+        return;
+      }
+
+      resources.set(card.imageUrl, {
+        id: `image:${card.imageUrl}`,
+        src: card.imageUrl,
+        type: "image",
+      });
+    });
+  });
+
+  return Array.from(resources.values());
 }
 
 // Apply a single effect to stats
@@ -318,7 +340,9 @@ function GamePageContent() {
 
   const [levelData, setLevelData] = useState<LevelData | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [loadingResources, setLoadingResources] = useState<LoadingResource[]>(
+    []
+  );
   const [showLoadingScreen, setShowLoadingScreen] = useState(true);
 
   // Game State
@@ -339,7 +363,11 @@ function GamePageContent() {
   // Load Level Data Dynamically
   useEffect(() => {
     const loadData = async () => {
+      setShowLoadingScreen(true);
       setIsLoadingData(true);
+      setLevelData(null);
+      setLoadingResources([]);
+
       try {
         let data: LevelData;
         switch (chapterId) {
@@ -363,14 +391,11 @@ function GamePageContent() {
             break;
         }
 
-        setLevelData(data);
+        const chapterResources = buildChapterLoadingResources(data);
 
-        // Collect images for preloading
-        const images = new Set<string>();
-        data.cardSets.forEach((set) =>
-          set.cards.forEach((card) => images.add(card.imageUrl))
-        );
-        setImageUrls(Array.from(images));
+        setLevelData(data);
+        setLoadingResources(chapterResources);
+        setShowLoadingScreen(chapterResources.length > 0);
 
         // Initialize New Game
         initializeNewGame(data);
@@ -405,10 +430,10 @@ function GamePageContent() {
     if (!levelData) return;
 
     // Calculate current stats based on filled slots
-    let fop = levelData.metadata.FoP;
-    let rop = levelData.metadata.RoP;
-    let contradiction = fop - rop;
-    let successRate = levelData.metadata.minSuccessRate;
+    const fop = levelData.metadata.FoP;
+    const rop = levelData.metadata.RoP;
+    const contradiction = fop - rop;
+    const successRate = levelData.metadata.minSuccessRate;
 
     // This is a simplified calculation for display purposes during gameplay
     // The full calculation happens in handlePublish
@@ -494,14 +519,16 @@ function GamePageContent() {
     return () => gameRight.removeEventListener("scroll", handleScroll);
   }, [isLoadingData, showLoadingScreen]);
 
-  if (isLoadingData || !levelData) {
-    return <div className="loading-container">Loading...</div>;
+  if (!levelData) {
+    return <div className="comic-dots-background h-screen w-screen" />;
   }
 
-  if (showLoadingScreen) {
+  if (showLoadingScreen && loadingResources.length > 0) {
     return (
       <LoadingScreen
-        imageUrls={imageUrls}
+        resources={loadingResources}
+        chapterNumber={levelData.metadata.chapterNumber}
+        chapterTitle={levelData.metadata.chapterName}
         onComplete={() => setShowLoadingScreen(false)}
       />
     );
@@ -1331,14 +1358,7 @@ export default function GamePage() {
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-screen flex items-center justify-center bg-white">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-black border-t-transparent mx-auto mb-4"></div>
-            <p className="text-xl font-bold uppercase font-[Obelix]">
-              Đang tải...
-            </p>
-          </div>
-        </div>
+        <div className="comic-dots-background h-screen w-screen" />
       }
     >
       <GamePageContent />

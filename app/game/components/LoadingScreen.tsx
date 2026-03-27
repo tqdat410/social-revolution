@@ -2,94 +2,129 @@
 
 import { useEffect, useState } from "react";
 
+export interface LoadingResource {
+  id: string;
+  src: string;
+  type: "image";
+}
+
 interface LoadingScreenProps {
-  imageUrls: string[];
+  resources: LoadingResource[];
+  chapterNumber: number;
+  chapterTitle: string;
   onComplete: () => void;
 }
 
-export function LoadingScreen({ imageUrls, onComplete }: LoadingScreenProps) {
+function loadResource(resource: LoadingResource) {
+  switch (resource.type) {
+    case "image":
+      return new Promise<void>((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve();
+        image.onerror = () => resolve();
+        image.src = resource.src;
+      });
+  }
+}
+
+export function LoadingScreen({
+  resources,
+  chapterNumber,
+  chapterTitle,
+  onComplete,
+}: LoadingScreenProps) {
   const [loadedCount, setLoadedCount] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const totalResources = resources.length;
+  const displayedSegmentCount = Math.max(totalResources, 1);
 
   useEffect(() => {
-    if (imageUrls.length === 0) {
-      onComplete();
-      return;
+    if (totalResources === 0) {
+      const emptyStateTimeout = window.setTimeout(() => {
+        onComplete();
+      }, 150);
+
+      return () => {
+        window.clearTimeout(emptyStateTimeout);
+      };
     }
 
-    let mounted = true;
-    let count = 0;
+    let isMounted = true;
+    let completedCount = 0;
+    let completionTimeoutId: number | null = null;
 
-    const loadImage = (url: string) => {
-      return new Promise<void>((resolve) => {
-        const img = new Image();
-        img.src = url;
-        img.onload = () => resolve();
-        img.onerror = () => resolve(); // Resolve even on error to not block
-      });
-    };
-
-    const loadAll = async () => {
-      const uniqueUrls = Array.from(new Set(imageUrls));
-      const total = uniqueUrls.length;
-
-      // Parallel loading with progress tracking
+    const preloadResources = async () => {
       await Promise.all(
-        uniqueUrls.map(async (url) => {
-          await loadImage(url);
-          if (mounted) {
-            count++;
-            setLoadedCount(count);
-            setProgress(Math.round((count / total) * 100));
+        resources.map(async (resource) => {
+          await loadResource(resource);
+
+          if (!isMounted) {
+            return;
           }
+
+          completedCount += 1;
+          setLoadedCount(completedCount);
         })
       );
 
-      if (mounted) {
-        // Small delay to show 100%
-        setTimeout(onComplete, 500);
+      if (!isMounted) {
+        return;
       }
+
+      completionTimeoutId = window.setTimeout(() => {
+        onComplete();
+      }, 300);
     };
 
-    loadAll();
+    preloadResources();
 
     return () => {
-      mounted = false;
+      isMounted = false;
+      if (completionTimeoutId !== null) {
+        window.clearTimeout(completionTimeoutId);
+      }
     };
-  }, [imageUrls, onComplete]);
+  }, [onComplete, resources, totalResources]);
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#f2e5c4] p-4">
-      <div className="w-full max-w-xl border-4 border-black bg-white p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] relative overflow-hidden">
-        {/* Halftone pattern overlay */}
-        <div 
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(#000 1px, transparent 1px)',
-            backgroundSize: '10px 10px'
-          }}
-        />
-        
-        <div className="relative z-10 flex flex-col items-center text-center gap-6">
-          <div className="border-2 border-black bg-white px-4 py-1 -rotate-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-            <span className="font-bold uppercase tracking-widest text-xs">Loading...</span>
+    <div className="comic-dots-background fixed inset-0 z-[9999] flex items-center justify-center p-6">
+      <div className="flex w-full max-w-5xl flex-col items-center gap-6 sm:gap-7">
+        <div className="comic-panel bg-white px-5 py-3 -rotate-1 sm:px-6 sm:py-4">
+          <div className="flex flex-col items-center text-center uppercase">
+            <span className="text-xs font-bold tracking-[0.2em] text-black sm:text-sm">
+              Chương {chapterNumber}
+            </span>
+            <span className="mt-2 text-xl leading-tight font-[Obelix] text-black sm:text-2xl md:text-4xl">
+              {chapterTitle}
+            </span>
           </div>
-          
-          <h2 className="text-5xl md:text-6xl font-[Obelix] text-[#dc2626] leading-tight" style={{ WebkitTextStroke: "1.5px black" }}>
-            Đang tải<br/>dữ liệu...
-          </h2>
-          
-          <div className="w-full h-8 border-4 border-black bg-white p-1 relative">
-            <div
-              className="h-full bg-[#fbbf24] transition-all duration-300 ease-out border-r-2 border-black"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          
-          <p className="font-[AstroCity] text-xl font-bold">
-            {loadedCount} / {new Set(imageUrls).size} Tài Nguyên
-          </p>
         </div>
+
+        <div className="w-full border-[3px] border-black bg-white p-2 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] sm:p-2.5">
+          <div
+            className="grid h-10 w-full gap-1 sm:h-11"
+            style={{
+              gridTemplateColumns: `repeat(${displayedSegmentCount}, minmax(0, 1fr))`,
+            }}
+          >
+            {Array.from({ length: displayedSegmentCount }, (_, index) => (
+              <div
+                key={`segment-${index}`}
+                className={`min-w-0 ${
+                  index < loadedCount ? "bg-black" : "bg-white"
+                }`}
+                style={{
+                  clipPath: "polygon(14% 0, 100% 0, 86% 100%, 0 100%)",
+                  border:
+                    index < loadedCount ? "1.5px solid #000000" : "none",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <p className="text-center text-sm font-bold uppercase tracking-[0.28em] text-black sm:text-base">
+          Loading...
+        </p>
       </div>
     </div>
   );
