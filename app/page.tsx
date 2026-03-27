@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { getLevelProgress, isLevelUnlocked } from "@/lib/level-progress";
 
 const CHAPTERS = [
   { id: 1, name: "Công xã nguyên thủy" },
@@ -12,125 +11,367 @@ const CHAPTERS = [
   { id: 5, name: "Cộng sản chủ nghĩa" },
 ];
 
+const LEVEL_PROGRESS_STORAGE_KEY = "SOCIAL_REVOLUTION_PROGRESS";
+const DEFAULT_PROGRESS_SNAPSHOT = JSON.stringify({ unlockedLevels: [1] });
+const DOTS_PATTERN_SIZE = 22;
+const DOTS_POINTER_SPEED = 18;
+const DOTS_CENTER_DEAD_ZONE = 0.08;
+const DOTS_EASING_PER_MS = 0.012;
+const MAX_FRAME_DELTA_MS = 40;
+const MIN_DOTS_SPEED_TO_ANIMATE = 0.15;
+const NAME_ERROR_DURATION_MS = 1400;
+
+function subscribeToLevelProgress(onStoreChange: () => void) {
+  if (typeof window === "undefined") {
+    return () => undefined;
+  }
+
+  const handleStorageChange = (event: StorageEvent) => {
+    if (
+      event.key === null ||
+      event.key === LEVEL_PROGRESS_STORAGE_KEY
+    ) {
+      onStoreChange();
+    }
+  };
+
+  window.addEventListener("storage", handleStorageChange);
+  return () => window.removeEventListener("storage", handleStorageChange);
+}
+
+function getLevelProgressSnapshot() {
+  if (typeof window === "undefined") {
+    return DEFAULT_PROGRESS_SNAPSHOT;
+  }
+
+  return (
+    localStorage.getItem(LEVEL_PROGRESS_STORAGE_KEY) ??
+    DEFAULT_PROGRESS_SNAPSHOT
+  );
+}
+
+function getServerLevelProgressSnapshot() {
+  return DEFAULT_PROGRESS_SNAPSHOT;
+}
+
+function parseUnlockedLevels(progressSnapshot: string) {
+  try {
+    const parsed = JSON.parse(progressSnapshot) as {
+      unlockedLevels?: unknown;
+    };
+
+    if (Array.isArray(parsed.unlockedLevels)) {
+      const unlockedLevels = parsed.unlockedLevels.filter(
+        (level): level is number =>
+          typeof level === "number" &&
+          Number.isInteger(level) &&
+          level >= 1 &&
+          level <= CHAPTERS.length
+      );
+
+      if (unlockedLevels.length > 0) {
+        return unlockedLevels;
+      }
+    }
+  } catch {
+    return [1];
+  }
+
+  return [1];
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function wrapRepeatedOffset(offset: number) {
+  return offset % DOTS_PATTERN_SIZE;
+}
+
 export default function Home() {
   const [playerName, setPlayerName] = useState("");
   const [selectedChapterId, setSelectedChapterId] = useState(1);
   const [shake, setShake] = useState(false);
-  const [unlockedLevels, setUnlockedLevels] = useState<number[]>([1]);
+  const homepageBackgroundRef = useRef<HTMLDivElement>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const previousFrameTimeRef = useRef<number | null>(null);
+  const shakeTimeoutRef = useRef<number | null>(null);
+  const startAnimationLoopRef = useRef<() => void>(() => undefined);
+  const backgroundOffsetRef = useRef({
+    x: 0,
+    y: 0,
+  });
+  const currentDotsVelocityRef = useRef({
+    x: 0,
+    y: 0,
+  });
+  const targetDotsVelocityRef = useRef({
+    x: 0,
+    y: 0,
+  });
+  const shouldAnimateDotsRef = useRef(false);
+  const canUsePointerInfluenceRef = useRef(false);
+  const progressSnapshot = useSyncExternalStore(
+    subscribeToLevelProgress,
+    getLevelProgressSnapshot,
+    getServerLevelProgressSnapshot
+  );
+  const unlockedLevels = parseUnlockedLevels(progressSnapshot);
+  const activeChapterId = unlockedLevels.includes(selectedChapterId)
+    ? selectedChapterId
+    : (unlockedLevels[0] ?? 1);
+  const selectedChapterName = CHAPTERS.find(
+    (chapter) => chapter.id === activeChapterId
+  )?.name;
   const router = useRouter();
-  
-  // Load progress on mount
-  useEffect(() => {
-    const progress = getLevelProgress();
-    setUnlockedLevels(progress.unlockedLevels);
-    // Set initial selection to the first unlocked level
-    if (progress.unlockedLevels.length > 0) {
-      setSelectedChapterId(progress.unlockedLevels[0]);
-    }
-  }, []);
-  
-  // Flashlight state for Title Panel
-  const [titleMousePos, setTitleMousePos] = useState({ x: 0, y: 0 });
-  const [isHoveringTitle, setIsHoveringTitle] = useState(false);
 
-  const handleTitleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setTitleMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-    setIsHoveringTitle(true);
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointerQuery = window.matchMedia("(pointer: fine)");
+
+    const applyDotsPosition = (x: number, y: number) => {
+      const homepageBackground = homepageBackgroundRef.current;
+      if (!homepageBackground) {
+        return;
+      }
+
+      homepageBackground.style.backgroundPosition = `${x}px ${y}px`;
+    };
+
+    const stopAnimationLoop = () => {
+      if (animationFrameRef.current === null) {
+        previousFrameTimeRef.current = null;
+      } else {
+        window.cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+        previousFrameTimeRef.current = null;
+      }
+    };
+
+    const animateDots = (timestamp: number) => {
+      if (!shouldAnimateDotsRef.current) {
+        stopAnimationLoop();
+        return;
+      }
+
+      if (previousFrameTimeRef.current === null) {
+        previousFrameTimeRef.current = timestamp;
+      }
+
+      const deltaMs = Math.min(
+        timestamp - previousFrameTimeRef.current,
+        MAX_FRAME_DELTA_MS
+      );
+      previousFrameTimeRef.current = timestamp;
+
+      const currentVelocity = currentDotsVelocityRef.current;
+      const targetVelocity = targetDotsVelocityRef.current;
+      const easingFactor = 1 - Math.exp(-DOTS_EASING_PER_MS * deltaMs);
+      const nextX =
+        currentVelocity.x +
+        (targetVelocity.x - currentVelocity.x) * easingFactor;
+      const nextY =
+        currentVelocity.y +
+        (targetVelocity.y - currentVelocity.y) * easingFactor;
+      const shouldStopAnimation =
+        Math.abs(nextX) < MIN_DOTS_SPEED_TO_ANIMATE &&
+        Math.abs(nextY) < MIN_DOTS_SPEED_TO_ANIMATE &&
+        Math.abs(targetVelocity.x) < MIN_DOTS_SPEED_TO_ANIMATE &&
+        Math.abs(targetVelocity.y) < MIN_DOTS_SPEED_TO_ANIMATE;
+      const resolvedX = shouldStopAnimation ? 0 : nextX;
+      const resolvedY = shouldStopAnimation ? 0 : nextY;
+
+      currentDotsVelocityRef.current = {
+        x: resolvedX,
+        y: resolvedY,
+      };
+
+      const backgroundOffset = backgroundOffsetRef.current;
+      const deltaSeconds = deltaMs / 1000;
+      const nextOffsetX = wrapRepeatedOffset(
+        backgroundOffset.x + resolvedX * deltaSeconds
+      );
+      const nextOffsetY = wrapRepeatedOffset(
+        backgroundOffset.y + resolvedY * deltaSeconds
+      );
+
+      backgroundOffsetRef.current = {
+        x: nextOffsetX,
+        y: nextOffsetY,
+      };
+      applyDotsPosition(nextOffsetX, nextOffsetY);
+
+      if (shouldStopAnimation) {
+        stopAnimationLoop();
+        return;
+      }
+
+      animationFrameRef.current = window.requestAnimationFrame(animateDots);
+    };
+
+    const startAnimationLoop = () => {
+      if (
+        animationFrameRef.current !== null ||
+        !shouldAnimateDotsRef.current
+      ) {
+        return;
+      }
+
+      previousFrameTimeRef.current = null;
+      animationFrameRef.current = window.requestAnimationFrame(animateDots);
+    };
+
+    startAnimationLoopRef.current = startAnimationLoop;
+
+    const syncMotionPreferences = () => {
+      shouldAnimateDotsRef.current =
+        pointerQuery.matches && !motionQuery.matches;
+      canUsePointerInfluenceRef.current = shouldAnimateDotsRef.current;
+      backgroundOffsetRef.current = { x: 0, y: 0 };
+      currentDotsVelocityRef.current = { x: 0, y: 0 };
+      targetDotsVelocityRef.current = { x: 0, y: 0 };
+      applyDotsPosition(0, 0);
+
+      stopAnimationLoop();
+    };
+
+    syncMotionPreferences();
+    motionQuery.addEventListener("change", syncMotionPreferences);
+    pointerQuery.addEventListener("change", syncMotionPreferences);
+
+    return () => {
+      startAnimationLoopRef.current = () => undefined;
+      motionQuery.removeEventListener("change", syncMotionPreferences);
+      pointerQuery.removeEventListener("change", syncMotionPreferences);
+      stopAnimationLoop();
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (shakeTimeoutRef.current !== null) {
+        window.clearTimeout(shakeTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleHomepagePointerMove = (
+    event: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (
+      !canUsePointerInfluenceRef.current ||
+      event.pointerType !== "mouse"
+    ) {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const normalizedX = clamp(
+      ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2,
+      -1,
+      1
+    );
+    const normalizedY = clamp(
+      ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2,
+      -1,
+      1
+    );
+    const distanceFromCenter = Math.hypot(normalizedX, normalizedY);
+
+    if (distanceFromCenter <= DOTS_CENTER_DEAD_ZONE) {
+      targetDotsVelocityRef.current = { x: 0, y: 0 };
+      startAnimationLoopRef.current();
+      return;
+    }
+
+    targetDotsVelocityRef.current = {
+      x: -(normalizedX / distanceFromCenter) * DOTS_POINTER_SPEED,
+      y: -(normalizedY / distanceFromCenter) * DOTS_POINTER_SPEED,
+    };
+    startAnimationLoopRef.current();
   };
 
-  const handleTitleMouseLeave = () => {
-    setIsHoveringTitle(false);
+  const handleHomepagePointerLeave = () => {
+    targetDotsVelocityRef.current = { x: 0, y: 0 };
+    startAnimationLoopRef.current();
   };
 
   const handleStart = () => {
-    if (playerName.trim().length >= 2 && playerName.trim().length <= 20) {
+    const trimmedName = playerName.trim();
+
+    if (trimmedName.length >= 2 && trimmedName.length <= 15) {
       router.push(
         `/game?name=${encodeURIComponent(
-          playerName.trim()
-        )}&chapter=${selectedChapterId}`
+          trimmedName
+        )}&chapter=${activeChapterId}`
       );
-    } else {
-      setShake(true);
-      setTimeout(() => setShake(false), 500);
+      return;
     }
+
+    setShake(true);
+    if (shakeTimeoutRef.current !== null) {
+      window.clearTimeout(shakeTimeoutRef.current);
+    }
+    shakeTimeoutRef.current = window.setTimeout(() => {
+      setShake(false);
+      shakeTimeoutRef.current = null;
+    }, NAME_ERROR_DURATION_MS);
   };
 
   return (
-    <div className="homepage-animated-dots min-h-screen flex items-center justify-center p-4 md:p-8 relative overflow-hidden">
-      {/* Main Comic Page Container */}
-      <div className="comic-page w-full max-w-4xl aspect-[3/4] md:aspect-[4/3] flex flex-col p-4 gap-4 relative overflow-hidden bg-white shadow-2xl">
-        {/* Top Row: Title and Input */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-grow-[2]">
-          {/* Title Panel with Flashlight Effect */}
-          <div 
-            className="comic-panel md:col-span-2 flex flex-col items-center justify-center p-6 relative overflow-hidden bg-yellow-400"
-            onMouseMove={handleTitleMouseMove}
-            onMouseLeave={handleTitleMouseLeave}
-          >
-            {/* Base Content (Black Text) */}
-            <div className="halftone-bg absolute inset-0 pointer-events-none opacity-20 z-0"></div>
-            <div className="absolute top-2 left-2 border-2 border-black px-2 py-1 text-xs font-bold bg-white rotate-[-2deg] shadow-sm z-10">
+    <div
+      ref={homepageBackgroundRef}
+      className="homepage-animated-dots relative flex min-h-screen items-start justify-center overflow-x-hidden p-3 sm:p-4 md:p-6 lg:items-center lg:p-8"
+      onPointerMove={handleHomepagePointerMove}
+      onPointerLeave={handleHomepagePointerLeave}
+    >
+      <div className="comic-page relative flex w-full max-w-4xl flex-col gap-3 overflow-visible bg-white p-3 shadow-2xl min-[380px]:p-4 lg:max-h-[calc(100vh-4rem)] lg:gap-4 lg:overflow-hidden lg:aspect-[4/3]">
+        <div className="grid grid-cols-1 gap-3 flex-grow-[2] md:grid-cols-3 md:gap-4">
+          <div className="comic-panel relative flex min-h-[14rem] flex-col items-center justify-center overflow-hidden bg-yellow-400 p-5 md:col-span-2 md:min-h-0 md:p-6">
+            <div className="halftone-bg pointer-events-none absolute inset-0 z-0 opacity-20" />
+            <div className="absolute top-2 left-2 z-10 rotate-[-2deg] border-2 border-black bg-white px-2 py-1 text-xs font-bold shadow-sm">
               MLN #111
             </div>
-            <h1 className="comic-title text-5xl md:text-7xl text-center leading-tight z-10 text-black drop-shadow-md">
+            <h1 className="comic-title z-10 text-center text-4xl leading-tight text-black drop-shadow-md sm:text-5xl md:text-6xl lg:text-7xl">
               Cách Mạng
               <br />
               Xã Hội
             </h1>
-            <p className="mt-2 font-bold text-xl italic z-10 text-black">
-              "Vẽ nên các hình thái kinh tế - xã hội"
+            <p className="mt-2 z-10 text-center text-base font-bold italic text-black sm:text-lg md:text-xl">
+              &ldquo;Vẽ nên các hình thái kinh tế - xã hội&rdquo;
             </p>
-
-            {/* Gradient Overlay Content (Revealed by Flashlight) */}
-            <div 
-              className={`absolute inset-0 z-20 flex flex-col items-center justify-center p-6 pointer-events-none transition-opacity duration-200 ${isHoveringTitle ? 'opacity-100' : 'opacity-0'}`}
-              style={{
-                maskImage: `radial-gradient(circle 120px at ${titleMousePos.x}px ${titleMousePos.y}px, black 0%, transparent 100%)`,
-                WebkitMaskImage: `radial-gradient(circle 120px at ${titleMousePos.x}px ${titleMousePos.y}px, black 0%, transparent 100%)`,
-              }}
-            >
-              <h1 className="comic-title text-5xl md:text-7xl text-center leading-tight text-transparent bg-clip-text bg-gradient-to-br from-yellow-600 via-orange-500 to-red-600 drop-shadow-none">
-                Cách Mạng
-                <br />
-                Xã Hội
-              </h1>
-              <p className="mt-2 font-bold text-xl italic text-transparent bg-clip-text bg-gradient-to-br from-yellow-600 via-orange-500 to-red-600 drop-shadow-none">
-                "Vẽ nên các hình thái kinh tế - xã hội"
-              </p>
-            </div>
           </div>
 
-          {/* Input Panel */}
-          <div className="comic-panel flex flex-col justify-center p-4 relative">
-            <div className="flex items-center mb-1">
-              <h3 className="text-xs font-bold uppercase text-start">
-                Tác giả:
-              </h3>
+          <div className="comic-panel relative flex min-h-[11rem] flex-col justify-center p-4 md:min-h-0">
+            <div className="mb-1 flex flex-wrap items-center gap-1">
+              <h3 className="text-start text-xs font-bold uppercase">Tác giả:</h3>
               {shake && (
-                <p className="text-red-600 text-[10px] font-bold animate-pulse">
-                   * Tên phải từ 2-15 ký tự! *
+                <p className="animate-pulse text-[10px] font-bold text-red-600">
+                  * Tên phải từ 2-15 ký tự! *
                 </p>
               )}
             </div>
-            <div className="absolute top-0 left-4 -translate-y-1/2 bg-white border-2 border-black px-3 py-1 font-bold z-20 text-xs">
+            <div className="absolute top-0 left-4 z-20 -translate-y-1/2 border-2 border-black bg-white px-3 py-1 text-xs font-bold">
               NHẬP DANH TÍNH
             </div>
 
-            <div
-              className={`w-full transition-transform`}
-            >
+            <div className="w-full transition-transform">
               <input
                 type="text"
                 placeholder="Tên của bạn..."
-                className="comic-input w-full p-2 text-lg text-center uppercase mb-2"
+                className="comic-input mb-2 w-full p-2 text-base text-center uppercase sm:p-3 sm:text-lg"
                 value={playerName}
-                onChange={(e) => setPlayerName(e.target.value.toUpperCase())}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleStart();
+                onChange={(event) =>
+                  setPlayerName(event.target.value.toUpperCase())
+                }
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    handleStart();
+                  }
                 }}
                 maxLength={15}
               />
@@ -138,17 +379,16 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Middle Row: 5 Skewed Chapter Panels */}
-        <div className="flex gap-2 flex-grow-[3] overflow-hidden px-4 py-2">
+        <div className="flex gap-1.5 overflow-hidden px-1 py-2 flex-grow-[3] sm:gap-2 sm:px-2 md:px-4">
           {CHAPTERS.map((chapter, index) => {
             const isUnlocked = unlockedLevels.includes(chapter.id);
-            const isSelected = selectedChapterId === chapter.id;
-            
+            const isSelected = activeChapterId === chapter.id;
+
             return (
               <div
                 key={chapter.id}
                 onClick={() => isUnlocked && setSelectedChapterId(chapter.id)}
-                className={`relative flex-1 transition-all duration-300 ease-in-out group
+                className={`relative flex-1 min-w-0 transition-all duration-300 ease-in-out group
                   ${
                     isUnlocked
                       ? "cursor-pointer hover:bg-black hover:text-white"
@@ -167,28 +407,31 @@ export default function Home() {
                     index === 0
                       ? "polygon(0 0, 100% 0, 85% 100%, 0% 100%)"
                       : index === 4
-                      ? "polygon(15% 0, 100% 0, 100% 100%, 0% 100%)"
-                      : "none",
+                        ? "polygon(15% 0, 100% 0, 100% 100%, 0% 100%)"
+                        : "none",
                 }}
               >
                 <div
-                  className="w-full h-full flex flex-col items-center justify-center p-2 text-center"
+                  className="flex h-full min-h-[8.25rem] flex-col items-center justify-center p-1 text-center sm:min-h-[9.5rem] sm:p-2 md:min-h-0"
                   style={{
                     transform:
                       index === 0 || index === 4 ? "none" : "skewX(10deg)",
                   }}
                 >
-                  <span className="text-xs font-bold uppercase mb-1">Chương</span>
-                  <span className="text-4xl font-[Obelix]">{chapter.id}</span>
-                  <span className="text-[10px] leading-tight mt-2 font-bold uppercase hidden md:block">
+                  <span className="mb-1 text-[10px] font-bold uppercase sm:text-xs">
+                    Chương
+                  </span>
+                  <span className="text-3xl font-[Obelix] sm:text-4xl">
+                    {chapter.id}
+                  </span>
+                  <span className="mt-1.5 hidden text-[10px] leading-tight font-bold uppercase md:block">
                     {chapter.name}
                   </span>
                 </div>
-                
-                {/* Lock Overlay */}
+
                 {!isUnlocked && (
-                  <div 
-                    className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                  <div
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
                     style={{
                       transform:
                         index === 0 || index === 4 ? "none" : "skewX(10deg)",
@@ -198,7 +441,7 @@ export default function Home() {
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="currentColor"
-                      className="w-12 h-12 text-gray-700 drop-shadow-md"
+                      className="h-8 w-8 text-gray-700 drop-shadow-md sm:h-10 sm:w-10 md:h-12 md:w-12"
                     >
                       <path
                         fillRule="evenodd"
@@ -213,29 +456,28 @@ export default function Home() {
           })}
         </div>
 
-        {/* Bottom Row: Start Button / Info */}
-        <div className="grid grid-cols-1 gap-4 flex-grow-[1]">
+        <div className="grid grid-cols-1 gap-3 flex-grow-[1] md:gap-4">
           <div
-            className="comic-panel comic-panel-hover cursor-pointer flex items-center justify-between px-8 py-4 group"
+            className="comic-panel comic-panel-hover group flex cursor-pointer items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-8"
             onClick={handleStart}
           >
-            <div className="flex flex-col">
-              <span className="text-sm font-bold uppercase text-gray-500 group-hover:text-black transition-colors mb-2">
-                Chương {selectedChapterId}:
+            <div className="flex min-w-0 flex-col">
+              <span className="mb-2 text-xs font-bold uppercase text-gray-500 transition-colors group-hover:text-black sm:text-sm">
+                Chương {activeChapterId}:
               </span>
-              <span className="text-3xl md:text-4xl font-[Obelix] group-hover:underline decoration-4 underline-offset-4">
-                {CHAPTERS.find((c) => c.id === selectedChapterId)?.name}
+              <span className="text-xl font-[Obelix] sm:text-2xl md:text-4xl">
+                {selectedChapterName}
               </span>
             </div>
 
-            <div className="h-12 w-12 rounded-full border-4 border-black flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 border-black transition-colors group-hover:bg-black group-hover:text-white sm:h-12 sm:w-12">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth={3}
                 stroke="currentColor"
-                className="w-6 h-6"
+                className="h-5 w-5 sm:h-6 sm:w-6"
               >
                 <path
                   strokeLinecap="round"
@@ -247,8 +489,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="absolute bottom-1 right-2 text-[10px] font-bold bg-white px-1">
+        <div className="self-end bg-white px-1 text-[10px] font-bold md:absolute md:right-2 md:bottom-1">
           by tranquocdat.com - v1.0.0
         </div>
       </div>
