@@ -20,6 +20,16 @@
   }
 }
 
+@keyframes homepage-dots-scroll {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: -22px 0;
+  }
+}
+
 .shake {
   animation: shake 0.4s;
 }
@@ -143,4 +153,17 @@ body {
   background-image: radial-gradient(circle, var(--comic-black) 1px, transparent 1.5px);
   background-size: 8px 8px;
   opacity: 0.1;
+}
+
+.homepage-animated-dots {
+  background-color: var(--comic-white);
+  background-image: radial-gradient(circle, var(--comic-black) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  animation: homepage-dots-scroll 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage-animated-dots {
+    animation: none;
+  }
 }

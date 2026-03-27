@@ -60,7 +60,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 md:p-8 relative overflow-hidden bg-[url('/image/halftone.png')]">
+    <div className="homepage-animated-dots min-h-screen flex items-center justify-center p-4 md:p-8 relative overflow-hidden">
       {/* Main Comic Page Container */}
       <div className="comic-page w-full max-w-4xl aspect-[3/4] md:aspect-[4/3] flex flex-col p-4 gap-4 relative overflow-hidden bg-white shadow-2xl">
         {/* Top Row: Title and Input */}
